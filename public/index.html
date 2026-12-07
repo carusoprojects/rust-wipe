@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wipe Rust EU</title>
+<meta name="description" content="Prossimi wipe dei server Rust europei duo e trio, con orari italiani.">
+<meta name="theme-color" content="#1b1a16">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23cd412b'/%3E%3Cpath d='M9 22V10h7.5a4 4 0 0 1 0 8H13m3 0 4 4' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a tool two friends open before every wipe
+   IDEA the Rust server browser: dark rusted panels, condensed lettering, red and moss green
+   PICTURE the next wipe on a red field with a live countdown, then the day's list with hanging times
+   COLOUR rust-black ground, tan ink, Rust red for what's next, moss green for "connect"
+   TYPE Roboto Condensed 800 display + Roboto Condensed 400 text
+   LAYOUT header + next-wipe card, day tabs, filters, list; phone: everything stacks, tabs scroll */
+:root{color-scheme:dark;--bg:#1b1a16;--panel:#25231e;--panel2:#2e2b25;--line:#3b382f;--ink:#ece4d6;--mute:#a99f8f;--red:#cd412b;--green:#93b04a;--amber:#d9a441}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 "Roboto Condensed",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3{font-weight:800;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.nw{white-space:nowrap}
+code{font:600 15px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:linear-gradient(180deg,#2b1913,var(--bg));padding:clamp(22px,4vw,44px) 0 18px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 24px;margin-bottom:18px}
+.head h1{font-size:clamp(34px,5.4vw,50px)}
+.head p{margin:6px 0 0;color:var(--mute);font-size:17px}
+.stat{font-size:15px;color:var(--mute);padding:6px 12px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}
+.stat.old{color:var(--amber);border-color:var(--amber)}
+.next{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.nx{padding:20px 22px}
+.lab{color:var(--mute);font-size:15px;margin:0 0 6px}
+.nx h2{font-size:clamp(24px,3.2vw,34px);overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 14px}
+.cd{background:var(--red);color:#fff4ea;padding:20px 22px;display:flex;flex-direction:column;justify-content:center}
+.cd .lab{color:#ffd9cc}
+.big{font-weight:800;font-size:clamp(48px,7.5vw,80px);line-height:.95;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.cd small{display:block;margin-top:10px;font-size:16px;color:#ffe4da}
+.msg{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px 22px}
+.msg h2{font-size:24px;margin-bottom:6px}
+.msg p{margin:0;color:var(--mute)}
+@media(max-width:700px){.next{grid-template-columns:1fr}.cd{order:-1}}
+</style>
+<header class="top">
+ <div class="wrap">
+  <div class="head">
+   <div>
+    <h1>Wipe Rust EU</h1>
+    <p>Server europei duo e trio · orari italiani · si aggiorna da solo ogni 30 minuti</p>
+   </div>
+   <span class="stat" id="stat">Carico i dati…</span>
+  </div>
+  <div id="hero"><div class="msg"><h2>Carico i dati…</h2><p>Un attimo.</p></div></div>
+ </div>
+</header>
+
+<style>
+.cmd{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:4px;background:#14130f}
+.cmd code{flex:1;padding:10px 12px;user-select:all}
+.cp{flex:none;border:0;border-left:1px solid var(--line);background:var(--panel2);padding:0 16px;min-height:44px;font-weight:600}
+.cp:hover{background:#38342c}
+.cp.ok{background:var(--green);color:#16180e}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;min-height:44px;padding:4px 14px;border-radius:4px;border:1px solid var(--line);background:var(--panel);text-align:left;line-height:1.15}
+.tab b{display:block;font-weight:800;font-size:16px}
+.tab span{font-size:13px;color:var(--mute)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab[aria-selected=true] span{color:#4a463d}
+.filters{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:0 0 12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:0 12px;min-height:40px;border-left:1px solid var(--line)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:#4a463d;font-weight:600}
+.fav{border:1px solid var(--line);background:var(--panel);border-radius:4px;min-height:40px;padding:0 12px}
+.fav[aria-pressed=true]{border-color:var(--amber);color:var(--amber);font-weight:600}
+.q{flex:1 1 180px;min-height:40px;border:1px solid var(--line);background:#14130f;border-radius:4px;padding:0 12px;font-size:16px}
+.chk{display:inline-flex;align-items:center;gap:6px;color:var(--mute);font-size:15px;white-space:nowrap}
+.chk input{width:18px;height:18px;accent-color:var(--red)}
+@media(max-width:600px){.bar{position:static}.seg button{padding:0 10px}}
+</style>
+<nav class="bar" aria-label="Giorni e filtri">
+ <div class="wrap">
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="filters">
+   <div class="seg" id="f-g" role="group" aria-label="Gruppo">
+    <button data-v="0" aria-pressed="true">Duo e trio</button><button data-v="2" aria-pressed="false">Solo duo</button><button data-v="3" aria-pressed="false">Solo trio</button>
+   </div>
+   <div class="seg" id="f-t" role="group" aria-label="Tipo">
+    <button data-v="all" aria-pressed="true">Tutti</button><button data-v="van" aria-pressed="false">Vanilla</button><button data-v="3x" aria-pressed="false">Fino a 3x</button>
+   </div>
+   <div class="seg" id="f-p" role="group" aria-label="Giocatori">
+    <button data-v="0" aria-pressed="true">Tutti</button><button data-v="50" aria-pressed="false">50+</button><button data-v="150" aria-pressed="false">150+</button><button data-v="300" aria-pressed="false">300+</button>
+   </div>
+   <button class="fav" id="f-fav" aria-pressed="false">★ Preferiti</button>
+   <input class="q" id="f-q" type="search" placeholder="Cerca server…" aria-label="Cerca server" autocomplete="off">
+   <label class="chk"><input type="checkbox" id="f-ru"> Mostra server russi</label>
+  </div>
+ </div>
+</nav>
+
+<style>
+main{padding:8px 0 40px}
+.row{display:grid;grid-template-columns:100px minmax(0,1fr) 180px;gap:6px 20px;padding:16px 0;border-bottom:1px solid var(--line)}
+.tm b{display:block;font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tm span{display:block;margin-top:6px;font-size:14px;color:var(--mute)}
+.tm span.go{color:var(--amber)}
+.nm{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}
+.nm h3{flex:1;font-size:20px;overflow-wrap:anywhere}
+.star{flex:none;width:44px;height:44px;margin:-10px -8px 0 0;border:0;background:none;font-size:22px;color:#5d584c;line-height:1}
+.star[aria-pressed=true]{color:var(--amber)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tag{font-size:14px;padding:2px 8px;border-radius:3px;background:var(--panel2);border:1px solid var(--line);white-space:nowrap}
+.tag.v{border-color:#5d6b3a;color:#c9d9a0}
+.tag.c{border-style:dashed;color:var(--mute)}
+.tag.d{border-color:#6b5a35;color:#e7cd93}
+.sub{margin:8px 0 0;font-size:15px;color:var(--mute)}
+.sx{display:flex;flex-direction:column;gap:2px}
+.pl{font-size:20px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pl small,.sx small{display:block;font-size:14px;font-weight:400;color:var(--mute)}
+.empty{padding:28px 0;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:4px}
+@media(max-width:760px){.row{grid-template-columns:84px minmax(0,1fr)}.sx{grid-column:2;flex-direction:row;flex-wrap:wrap;gap:4px 16px;align-items:baseline}.tm b{font-size:26px}}
+@media(max-width:440px){.row{grid-template-columns:1fr}.sx{grid-column:auto}.tm{display:flex;align-items:baseline;gap:10px}.tm span{margin:0}}
+</style>
+<main>
+ <div class="wrap" id="list"></div>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mute);font-size:15px}
+.leg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 28px;margin-bottom:20px}
+.leg h3{font-size:17px;color:var(--ink);margin-bottom:4px}
+.leg p{margin:0}
+footer a{color:var(--ink)}
+@media(max-width:760px){.leg{grid-template-columns:1fr}}
+</style>
+<footer>
+ <div class="wrap">
+  <div class="leg">
+   <div><h3>Da dove arrivano gli orari</h3><p>"Orario del server" vuol dire che lo scrive il server stesso. "Storico" vuol dire che il sito ha visto il server wipare almeno due volte a quell'ora. "Stima" si basa su un solo wipe visto, quindi è meno sicura.</p></div>
+   <div><h3>Giocatori</h3><p>"Al wipe" è la media dei picchi degli ultimi wipe che il sito ha visto partire. Le stime migliorano dopo una o due settimane di raccolta dati.</p></div>
+   <div><h3>Come entrare</h3><p>Premi Copia, apri Rust, premi F1 e incolla il comando nella console. Conviene entrare 10–15 minuti prima per evitare la coda.</p></div>
+  </div>
+  <p>Dati dalla lista server ufficiale di Steam, letti ogni 30 minuti. Gli orari possono spostarsi: per sicurezza guarda l'annuncio sul Discord del server. Il force wipe mensile è il primo giovedì del mese alle 20:00.</p>
+ </div>
+</footer>
+
+<script>
+{
+const RAW = "https://raw.githubusercontent.com/carusoprojects/rust-wipe/data/data.json";
+const TZ = "Europe/Rome";
+const DAYS = ["dom","lun","mar","mer","gio","ven","sab"];
+const CONF = {dichiarato:["Orario del server","d"],storico:["Storico","v"],stima:["Stima","c"],force:["Force wipe","d"],mensile:["Force wipe","d"],giorno:["Giorno dal nome","c"]};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const two = n => String(n).padStart(2,"0");
+const fP = new Intl.DateTimeFormat("en-GB",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23",weekday:"short"});
+const WD = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+function P(ms){const o={};for(const p of fP.formatToParts(new Date(ms)))o[p.type]=p.value;return {y:+o.year,mo:+o.month,d:+o.day,h:o.hour,mi:o.minute,wd:WD[o.weekday],key:o.year+"-"+o.month+"-"+o.day}}
+const hm = ms => {const p=P(ms);return p.h+":"+p.mi};
+const dayLabel = ms => {const p=P(ms);return DAYS[p.wd]+" "+p.d};
+function until(ms){const d=ms-Date.now();if(d<=0)return null;const m=Math.round(d/60000),h=Math.floor(m/60),g=Math.floor(h/24);if(g>=2)return "tra "+g+" giorni";if(h)return "tra "+h+" h "+two(m%60)+" min";return "tra "+m+" min"}
+function ago(ms){const m=Math.round((Date.now()-ms)/60000);if(m<60)return m+" min fa";const h=Math.floor(m/60);if(h<48)return h+" h fa";return Math.floor(h/24)+" giorni fa"}
+const CYR = /[Ѐ-ӿ]/;
+
+let store = {};
+try { store = JSON.parse(localStorage.getItem("rw") || "{}"); } catch(e) {}
+const st = Object.assign({g:"0",t:"all",p:"0",fav:false,ru:false,favs:[]}, store);
+const save = () => { try { localStorage.setItem("rw", JSON.stringify(st)); } catch(e) {} };
+let DATA = null, TAB = "d0", Q = "";
+
+const pop = s => s.ex ?? Math.max(s.pk || 0, s.p || 0);
+function pass(s){
+ if (st.g !== "0" && String(s.g) !== st.g) return false;
+ if (st.t === "van" && (s.r !== 1 || s.md)) return false;
+ if (st.t === "3x" && s.r > 3) return false;
+ if (+st.p && pop(s) < +st.p) return false;
+ if (st.fav && !st.favs.includes(s.c)) return false;
+ if (!st.ru && CYR.test(s.n)) return false;
+ if (Q && !s.n.toLowerCase().includes(Q)) return false;
+ return true;
+}
+function typeTag(s){
+ if (s.r === 1 && !s.md) return '<span class="tag v">Vanilla</span>';
+ if (s.r === 1) return '<span class="tag">Modded</span>';
+ return '<span class="tag">' + esc(s.r) + 'x</span>';
+}
+function usual(s){
+ if (!s.sl || !s.sl.length) return "";
+ const t = s.sl.slice().sort((a,b)=>((a[0]+6)%7)-((b[0]+6)%7)).map(([d,m]) => DAYS[d] + " " + (m == null ? "?" : two(Math.floor(m/60)) + ":" + two(m%60))).join(" · ");
+ return "Di solito: " + t;
+}
+function players(s){
+ let a = '<div class="pl">' + esc(s.p) + "/" + esc(s.m) + "<small>online adesso" + (s.q ? ", " + esc(s.q) + " in coda" : "") + "</small></div>";
+ if (s.ex) a += '<div class="pl">~' + esc(s.ex) + "<small>al wipe</small></div>";
+ else if (s.pk && s.pk > s.p) a += '<div class="pl">' + esc(s.pk) + "<small>picco di questo wipe</small></div>";
+ return a;
+}
+function row(s, mode){
+ const fav = st.favs.includes(s.c);
+ let time = "—", sub = "";
+ if (mode === "recent") { time = hm(s.lw*1000); sub = '<span class="go">wipato ' + ago(s.lw*1000) + "</span>"; }
+ else if (s.nw) { time = mode === "all" ? dayLabel(s.nw*1000) : hm(s.nw*1000); const u = until(s.nw*1000); sub = mode === "all" ? "<span>" + hm(s.nw*1000) + "</span>" : (u ? "<span" + (s.nw*1000 - Date.now() < 1800000 ? ' class="go"' : "") + ">" + u + "</span>" : '<span class="go">dovrebbe essere in corso</span>'); }
+ else sub = "<span>prossimo wipe non noto</span>";
+ const cf = s.cf && CONF[s.cf] ? '<span class="tag ' + CONF[s.cf][1] + '">' + CONF[s.cf][0] + "</span>" : "";
+ const extra = [usual(s), s.no, s.lw && mode !== "recent" ? "Ultimo wipe: " + dayLabel(s.lw*1000) + " " + hm(s.lw*1000) : ""].filter(Boolean).map(esc).join(" · ");
+ const cmd = "client.connect " + s.c;
+ return '<article class="row"><div class="tm"><b>' + time + "</b>" + sub + '</div><div><div class="nm"><h3>' + esc(s.n) + '</h3><button class="star" data-fav="' + esc(s.c) + '" aria-pressed="' + fav + '" aria-label="' + (fav ? "Togli dai preferiti" : "Aggiungi ai preferiti") + '">★</button></div><div class="tags"><span class="tag">Max ' + esc(s.g) + "</span>" + typeTag(s) + cf + '</div><div class="cmd"><code>' + esc(cmd) + '</code><button class="cp" data-copy="' + esc(cmd) + '">Copia</button></div>' + (extra ? '<p class="sub">' + extra + "</p>" : "") + '</div><div class="sx">' + players(s) + "</div></article>";
+}
+
+function dayKeys(){const out=[];const now=Date.now();for(let i=0;i<7;i++){const ms=now+i*864e5;out.push({id:"d"+i,key:P(ms).key,label:i===0?"Oggi":i===1?"Domani":dayLabel(ms),sub:dayLabel(ms)})}return out}
+function lists(){
+ const ok = DATA.s.filter(pass);
+ const days = dayKeys().map(d => ({...d, items: ok.filter(s => s.nw && P(s.nw*1000).key === d.key).sort((a,b)=>a.nw-b.nw||pop(b)-pop(a))}));
+ const recent = ok.filter(s => s.lw && Date.now() - s.lw*1000 < 48*3600e3).sort((a,b)=>b.lw-a.lw);
+ const all = ok.slice().sort((a,b)=>pop(b)-pop(a));
+ return {days, recent, all};
+}
+
+function renderTabs(L){
+ const t = L.days.map((d,i) => ({id:d.id,b:d.label,s:(i<2?d.sub+" · ":"")+d.items.length+" wipe"}));
+ t.push({id:"recent",b:"Appena wipati",s:L.recent.length+" nelle 48 h"},{id:"all",b:"Tutti i server",s:L.all.length+" server"});
+ document.getElementById("tabs").innerHTML = t.map(x => '<button class="tab" role="tab" data-tab="' + x.id + '" aria-selected="' + (x.id===TAB) + '"><b>' + esc(x.b) + "</b><span>" + esc(x.s) + "</span></button>").join("");
+}
+function renderList(L){
+ let items, mode = "day", empty = "Nessun wipe previsto con questi filtri.";
+ if (TAB === "recent") { items = L.recent; mode = "recent"; empty = "Nessun server con questi filtri ha wipato nelle ultime 48 ore."; }
+ else if (TAB === "all") { items = L.all.slice(0, 300); mode = "all"; empty = "Nessun server con questi filtri."; }
+ else items = (L.days.find(d => d.id === TAB) || L.days[0]).items;
+ document.getElementById("list").innerHTML = items.length ? items.map(s => row(s, mode)).join("") : '<div class="empty"><b>Niente qui</b>' + empty + (st.fav ? " Stai guardando solo i preferiti." : "") + "</div>";
+}
+let heroTarget = null;
+function renderHero(){
+ const now = Date.now();
+ const pool = DATA.s.filter(pass).filter(s => s.nw && s.nw*1000 > now - 1800000);
+ const favs = pool.filter(s => st.favs.includes(s.c));
+ const good = pool.filter(s => pop(s) >= 50 || s.cf === "dichiarato");
+ const src = favs.length ? favs : good.length ? good : pool;
+ const s = src.sort((a,b)=>a.nw-b.nw)[0];
+ const el = document.getElementById("hero");
+ if (!s) { heroTarget = null; el.innerHTML = '<div class="msg"><h2>Nessun wipe in arrivo con questi filtri</h2><p>Prova ad allargare i filtri qui sotto.</p></div>'; return; }
+ heroTarget = s.nw*1000;
+ const cmd = "client.connect " + s.c;
+ el.innerHTML = '<div class="next"><div class="nx"><p class="lab">' + (favs.length ? "Prossimo wipe tra i tuoi preferiti" : "Prossimo wipe da tenere d'occhio") + "</p><h2>" + esc(s.n) + '</h2><div class="meta"><span class="nw">' + dayLabel(s.nw*1000) + " alle <strong>" + hm(s.nw*1000) + "</strong></span><span>Max " + esc(s.g) + "</span><span>" + (s.r===1&&!s.md ? "Vanilla" : s.r===1 ? "Modded" : esc(s.r)+"x") + "</span>" + (s.ex ? '<span class="nw">~' + esc(s.ex) + " giocatori al wipe</span>" : "") + '</div><div class="cmd"><code>' + esc(cmd) + '</code><button class="cp" data-copy="' + esc(cmd) + '">Copia</button></div></div><div class="cd"><p class="lab">Mancano</p><div class="big" id="cdv">--:--:--</div><small>' + (s.cf && CONF[s.cf] ? CONF[s.cf][0] : "Stima") + ". Tocca la stella su un server per seguirlo qui.</small></div></div>";
+ tick();
+}
+function tick(){
+ const el = document.getElementById("cdv"); if (!el || heroTarget == null) return;
+ const d = heroTarget - Date.now();
+ if (d <= 0) { el.textContent = "Ci siamo"; return; }
+ const s = Math.floor(d/1000), h = Math.floor(s/3600);
+ el.textContent = (h >= 48 ? Math.floor(h/24) + "g " + two(h%24) : two(h)) + ":" + two(Math.floor(s%3600/60)) + ":" + two(s%60);
+}
+function renderStat(){
+ const el = document.getElementById("stat"), age = Date.now() - DATA.u*1000;
+ el.textContent = "Aggiornato " + ago(DATA.u*1000) + " · " + DATA.s.length + " server";
+ el.className = "stat" + (age > 3*3600e3 ? " old" : "");
+ if (age > 3*3600e3) el.textContent = "Dati fermi da " + ago(DATA.u*1000).replace(" fa","");
+}
+function render(){ if (!DATA) return; const L = lists(); renderTabs(L); renderList(L); renderHero(); renderStat(); }
+
+function syncControls(){
+ for (const [id,k] of [["f-g","g"],["f-t","t"],["f-p","p"]]) document.querySelectorAll("#"+id+" button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === st[k])));
+ document.getElementById("f-fav").setAttribute("aria-pressed", String(st.fav));
+ document.getElementById("f-ru").checked = st.ru;
+}
+for (const [id,k] of [["f-g","g"],["f-t","t"],["f-p","p"]]) document.getElementById(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st[k] = b.dataset.v; save(); syncControls(); render(); });
+document.getElementById("f-fav").addEventListener("click", () => { st.fav = !st.fav; save(); syncControls(); render(); });
+document.getElementById("f-ru").addEventListener("change", e => { st.ru = e.target.checked; save(); render(); });
+document.getElementById("f-q").addEventListener("input", e => { Q = e.target.value.trim().toLowerCase(); render(); });
+document.getElementById("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (!b) return; TAB = b.dataset.tab; render(); });
+document.addEventListener("click", e => {
+ const f = e.target.closest("[data-fav]");
+ if (f) { const c = f.dataset.fav; st.favs = st.favs.includes(c) ? st.favs.filter(x => x !== c) : st.favs.concat(c); save(); render(); return; }
+ const b = e.target.closest("[data-copy]"); if (!b) return;
+ const code = b.previousElementSibling;
+ const fallback = () => { try { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = "Selezionato"; } catch(_) {} };
+ const ok = () => { b.textContent = "Copiato"; b.classList.add("ok"); setTimeout(() => { b.textContent = "Copia"; b.classList.remove("ok"); }, 1600); };
+ try { navigator.clipboard.writeText(b.dataset.copy).then(ok, fallback); } catch(_) { fallback(); }
+});
+
+async function load(){
+ const bust = "?t=" + Math.floor(Date.now() / 300000);
+ for (const u of ["/data.json" + bust, RAW + bust]) {
+  try { const r = await fetch(u, {cache:"no-store"}); if (!r.ok) continue; const j = await r.json(); if (j && Array.isArray(j.s)) { DATA = j; render(); return; } } catch(e) {}
+ }
+ if (!DATA) {
+  document.getElementById("stat").textContent = "In attesa dei primi dati";
+  document.getElementById("hero").innerHTML = '<div class="msg"><h2>I dati non ci sono ancora</h2><p>Arrivano col primo aggiornamento automatico su GitHub. Se questo messaggio resta per più di un\'ora, controlla che nel repo ci sia il secret STEAM_API_KEY e che il job "Aggiorna dati wipe" sia verde.</p></div>';
+  document.getElementById("list").innerHTML = "";
+ }
+}
+syncControls(); load();
+setInterval(tick, 1000);
+setInterval(() => { if (DATA) render(); }, 30000);
+setInterval(load, 600000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+name: Aggiorna dati wipe
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Recupera lo storico dal branch data
+        run: |
+          mkdir -p out
+          if git fetch --depth=1 origin data:refs/remotes/origin/data 2>/dev/null; then
+            git show origin/data:history.json > out/history.json || echo '{}' > out/history.json
+          else
+            echo "Primo giro: nessuno storico ancora"
+            echo '{}' > out/history.json
+          fi
+
+      - name: Aggiorna i dati
+        env:
+          STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
+        run: node scripts/update.mjs out
+
+      - name: Pubblica sul branch data
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd out
+          git init -q -b data
+          git config user.name "wipe-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json history.json
+          git commit -q -m "Dati $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data

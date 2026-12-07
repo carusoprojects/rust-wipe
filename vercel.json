@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/data.json", "destination": "https://raw.githubusercontent.com/carusoprojects/rust-wipe/data/data.json" }
+  ],
+  "git": {
+    "deploymentEnabled": { "data": false }
+  }
+}
