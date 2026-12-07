@@ -1,12 +1,12 @@
 # Wipe Rust EU
 
-Sito che mostra i prossimi wipe dei server Rust europei **duo e trio**, con orari italiani.
+Sito che mostra i prossimi wipe dei server Rust europei, con orari italiani: solo, duo, trio, quad e gruppi grandi.
 Si aggiorna da solo ogni 30 minuti.
 
 ## Come funziona
 
 1. Ogni 30 minuti GitHub Actions esegue `scripts/update.mjs`.
-2. Lo script legge da Steam la lista ufficiale dei server Rust con limite gruppo 2 o 3 e tiene quelli in Europa.
+2. Lo script legge da Steam la lista ufficiale dei server Rust e tiene quelli in Europa che hanno giocatori.
 3. Ogni server comunica l'ora del suo ultimo wipe. Lo script la salva nello storico e da lì stima il prossimo wipe.
 4. I dati (`data.json` e `history.json`) finiscono sul branch `data`, che viene sovrascritto a ogni giro.
 5. Il sito su Vercel (`public/index.html`) legge `data.json` da quel branch.

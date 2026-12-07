@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wipe Rust EU · prossimi wipe duo e trio</title>
-<meta name="description" content="I prossimi wipe dei server Rust duo e trio in Europa, in ora italiana. Aggiornato ogni 30 minuti.">
+<title>Wipe Rust EU · i prossimi wipe dei server europei</title>
+<meta name="description" content="I prossimi wipe dei server Rust in Europa, in ora italiana: solo, duo, trio, quad e gruppi grandi. Aggiornato ogni 30 minuti.">
 <meta name="theme-color" content="#1b1a16">
 <link rel="canonical" href="https://rust-wipe.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rust-wipe.vercel.app/">
 <meta property="og:title" content="Wipe Rust EU">
-<meta property="og:description" content="I prossimi wipe dei server Rust duo e trio in Europa, in ora italiana.">
-<meta property="og:image" content="https://rust-wipe.vercel.app/og.png">
+<meta property="og:description" content="I prossimi wipe dei server Rust in Europa, in ora italiana.">
+<meta property="og:image" content="https://rust-wipe.vercel.app/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="it_IT">
@@ -22,13 +22,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;600&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-/* Calendario pubblico dei wipe Rust EU duo e trio.
+/* Calendario pubblico dei wipe dei server Rust in Europa.
    Mondo: l'isola di Rust al crepuscolo, colline, tralicci, lamiera rossa.
    Momenti: il paesaggio in silhouette sotto il titolo e il conto alla rovescia a tasselli.
    Firma: il pallino rosso sul prossimo orario e la riga "> client.connect". */
 :root{color-scheme:dark;--bg:#1b1a16;--panel:#25231e;--panel2:#2e2b25;--sunk:#14130f;--line:#3b382f;--line2:#4a463d;--ink:#ece4d6;--mute:#a99f8f;--dim:#6f675a;--red:#cd412b;--green:#93b04a;--amber:#d9a441;--mono:"Roboto Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box;min-width:0}
-html{background:var(--bg)}
+html{background:var(--bg);scroll-behavior:smooth}
 html,body{margin:0;color:var(--ink)}
 #world{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;display:block;pointer-events:none}
 body{font:16px/1.5 "Roboto Condensed",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
@@ -40,7 +40,10 @@ button{cursor:pointer}
 svg{flex:none}
 :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .nw{white-space:nowrap}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+.chip:active,.tab:active,.cp:active,.star:active{transform:translateY(1px)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.hero.in>*{animation:rise .5s var(--ease) both}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -50,14 +53,19 @@ svg{flex:none}
  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.9 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.8 3 1.1-6.4-4.6-4.5 6.4-.9z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+ <symbol id="i-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h5v5M19 5l-8 8M11 6H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-4"/></symbol>
+ <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13L9 17l6 3 6-2.500v-13L15 7zM9 4v13M15 7v13"/></symbol>
  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
 </svg>
 
 <style>
 .top{position:relative;padding:20px 0 216px}
-.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px}
-.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600;line-height:1}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600;line-height:1;color:inherit;text-decoration:none}
+.nav{display:flex;gap:4px;margin-right:auto}
+.nav a{padding:8px 12px;border-radius:8px;color:var(--ink);font-weight:500;text-decoration:none;transition:background-color .15s var(--ease)}
+.nav a:hover{background:rgba(236,228,214,.1)}
 .mark{width:32px;height:32px}
 .status{text-align:right;font-size:14px;line-height:1.5;color:var(--mute)}
 .status .old{color:var(--amber)}
@@ -84,6 +92,10 @@ svg{flex:none}
 .msg p{margin-top:8px;color:var(--mute)}
 @media(max-width:760px){
  .top{padding:16px 0 128px}
+ .head{gap:4px 8px}
+ .brand{margin-right:auto}
+ .nav{margin:0 -8px 0 0;gap:0}
+ .nav a{padding:8px}
  .status{width:100%;text-align:left;display:flex;flex-wrap:wrap;gap:0 12px;font-size:13px}
  .intro{padding-top:24px}
  .intro h1{font-size:30px}
@@ -97,24 +109,61 @@ svg{flex:none}
  .big b{font-size:42px}
 }
 </style>
-<header class="top">
+<header class="top" id="top">
  <div class="wrap">
   <div class="head">
-   <div class="brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#cd412b"/><path d="M9 22V10h7.5a4 4 0 0 1 0 8H13m3 0 4 4" stroke="#fff4ea" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Wipe Rust EU</div>
+   <a class="brand" href="#top"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#cd412b"/><path d="M9 22V10h7.5a4 4 0 0 1 0 8H13m3 0 4 4" stroke="#fff4ea" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Wipe Rust EU</a>
+   <nav class="nav" aria-label="Sezioni del sito"><a href="#wipe">Wipe</a><a href="#guida">Guida</a><a href="#domande">Domande</a></nav>
    <div class="status"><p id="stat">Carico i dati</p><p id="fwc"></p></div>
   </div>
   <div class="intro">
-   <h1>I prossimi wipe Rust, duo e trio</h1>
-   <p>Server europei, orari italiani, aggiornati ogni 30 minuti.</p>
+   <h1>I prossimi wipe Rust in Europa</h1>
+   <p>Solo, duo, trio e oltre. Orari italiani, aggiornati ogni 30 minuti.</p>
   </div>
  </div>
 </header>
 <div class="wrap hero" id="hero"><div class="msg"><h2>Carico i dati</h2></div></div>
 
 <style>
-.bar{position:sticky;top:0;z-index:5;margin-top:24px;background:var(--bg);border-bottom:1px solid var(--line)}
-.bar.open{position:static}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0 8px;scrollbar-width:none}
+.pins{margin-top:32px}
+.pins[hidden]{display:none}
+.sec{display:flex;align-items:baseline;gap:8px;font-size:15px;font-weight:400;line-height:1.4;color:var(--mute)}
+.sec b{font-size:17px;font-weight:600;color:var(--ink)}
+.pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.pin{display:flex;flex-direction:column;gap:8px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+.pin h3{font-size:18px}
+.pw{font-size:15px;color:var(--mute)}
+.pw b{color:var(--ink);font-weight:600}
+.pw .go{color:var(--amber)}
+.pin .cmd{margin-top:auto}
+.pin .cmd+.lk{margin-top:-4px}
+.pin.free{align-items:center;justify-content:center;min-height:132px;border-style:dashed;background:rgba(20,19,15,.5);box-shadow:none;color:var(--dim);font-size:15px}
+.find{display:flex;flex-direction:column;gap:12px;margin-top:32px;scroll-margin-top:16px}
+.frow{display:flex;align-items:center;gap:8px 16px}
+.search{position:relative;flex:1 1 200px;max-width:420px}
+.search svg{position:absolute;left:12px;top:12px;width:16px;height:16px;color:var(--mute);pointer-events:none}
+.q{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);padding:0 12px 0 36px;font-size:16px;transition:border-color .15s var(--ease)}
+.q::placeholder{color:var(--dim)}
+.q:hover{border-color:var(--line2)}
+.cnt{margin-left:auto;font-size:14px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.clr{height:40px;padding:0 4px;border:0;background:none;color:var(--mute);font-size:14px;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.clr:hover{color:var(--ink)}
+.clr[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.cg{display:flex;flex-wrap:wrap;gap:8px}
+.chip,.pick{height:36px;border:1px solid var(--line);border-radius:10px;background-color:var(--panel);color:var(--mute);white-space:nowrap;transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
+.chip{padding:0 14px}
+.chip:hover,.pick:hover{border-color:var(--line2);color:var(--ink)}
+.chip[aria-pressed=true],.pick.on{background-color:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:500}
+.pick{appearance:none;-webkit-appearance:none;max-width:200px;padding:0 32px 0 14px;font:inherit;text-overflow:ellipsis;cursor:pointer;background-repeat:no-repeat;background-position:right 12px center;background-size:10px 6px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a99f8f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.pick.on{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231b1a16' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.pick option{background:var(--panel);color:var(--ink);font-weight:400}
+.pick[hidden]{display:none}
+#sn{height:20px}
+.bar{position:sticky;top:0;z-index:5}
+.bar::before{content:"";position:absolute;inset:0 0 -28px;z-index:-1;background:linear-gradient(var(--bg) calc(100% - 28px),rgba(27,26,22,0));opacity:0;pointer-events:none;transition:opacity .2s var(--ease)}
+.bar.stuck::before{opacity:1}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:none;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:64px;height:60px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);text-align:left;line-height:1.2;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
 .tab:hover{background:var(--panel2)}
@@ -125,61 +174,44 @@ svg{flex:none}
 .tab.sp{margin-left:8px}
 .tab[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .tab[aria-selected=true] span{color:#4a463d}
-.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:4px 0 12px}
-.search{position:relative;flex:1 1 140px;max-width:480px}
-.search svg{position:absolute;left:12px;top:12px;width:16px;height:16px;color:var(--mute);pointer-events:none}
-.q{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);padding:0 12px 0 36px;font-size:16px}
-.q::placeholder{color:var(--dim)}
-.fav,.ftog{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--mute);white-space:nowrap;transition:background-color .15s var(--ease),color .15s var(--ease)}
-.fav:hover,.ftog:hover,.ftog[aria-expanded=true]{color:var(--ink)}
-.ftog[aria-expanded=true]{background:var(--line2)}
-.ftog svg{width:18px;height:18px}
-.ftog .n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--amber);color:var(--bg);font-size:12px;font-weight:600}
-.ftog .n:empty{display:none}
-.filters{display:none;flex-basis:100%;flex-direction:column;align-items:flex-start;gap:12px;padding:8px 0 4px}
-.filters.open{display:flex}
-.fg{display:flex;align-items:center;gap:12px;width:100%;max-width:480px}
-.fl{flex:none;width:72px;font-size:14px;color:var(--mute);line-height:1.2}
-.seg{flex:1;display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
-.seg button{flex:1;border:0;border-left:1px solid var(--line);background:none;height:38px;padding:0 4px;color:var(--mute);white-space:nowrap;transition:background-color .15s var(--ease),color .15s var(--ease)}
-.seg button:first-child{border-left:0}
-.seg button:hover{color:var(--ink)}
-.seg button[aria-pressed=true]{background:var(--line2);color:var(--ink);font-weight:500}
-.fav svg{width:16px;height:16px;fill:none}
-.fav[aria-pressed=true]{border-color:#6b5a35;color:var(--amber)}
-.fav[aria-pressed=true] svg{fill:currentColor}
-.more{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-left:84px}
-.chk{display:inline-flex;align-items:center;gap:8px;min-height:40px;color:var(--mute);font-size:15px;white-space:nowrap;cursor:pointer}
-.chk input{width:18px;height:18px;margin:0;accent-color:var(--red)}
-@media(max-width:760px){.bar{margin-top:16px}.more{padding-left:0}}
+.toast{position:fixed;left:16px;right:16px;bottom:24px;z-index:9;width:fit-content;max-width:420px;margin:0 auto;padding:12px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:500;line-height:1.3;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s var(--ease),transform .2s var(--ease)}
+.toast.on{opacity:1;transform:none}
+@media(min-width:901px){.pin .cl{display:none}.pin .cp{padding:0 14px}}
+@media(max-width:900px){.pg{grid-template-columns:1fr}.pin.free{display:none}}
+@media(max-width:760px){
+ .pins,.find{margin-top:24px}
+ .chips{gap:8px 16px}
+ .chip,.pick{height:40px}
+ #sn{height:12px}
+}
 </style>
-<nav class="bar" aria-label="Giorni e filtri">
- <div class="wrap">
-  <div class="tabs" id="tabs" role="tablist"></div>
-  <div class="ctl">
-   <label class="search"><svg><use href="#i-search"/></svg><input class="q" id="f-q" type="search" placeholder="Cerca" aria-label="Cerca server" autocomplete="off"></label>
-   <button class="ftog" id="f-tog" aria-expanded="false" aria-controls="filters"><svg><use href="#i-sliders"/></svg>Filtri<span class="n" id="f-n"></span></button>
-   <div class="filters" id="filters">
-    <div class="fg"><span class="fl" id="l-g">Gruppo</span>
-     <div class="seg" id="f-g" role="group" aria-labelledby="l-g"><button data-v="0" aria-pressed="true">Duo e trio</button><button data-v="2" aria-pressed="false">Duo</button><button data-v="3" aria-pressed="false">Trio</button></div>
-    </div>
-    <div class="fg"><span class="fl" id="l-t">Tipo</span>
-     <div class="seg" id="f-t" role="group" aria-labelledby="l-t"><button data-v="all" aria-pressed="true">Tutti</button><button data-v="van" aria-pressed="false">Vanilla</button><button data-v="3x" aria-pressed="false">Fino a 3x</button></div>
-    </div>
-    <div class="fg"><span class="fl" id="l-p">Giocatori</span>
-     <div class="seg" id="f-p" role="group" aria-labelledby="l-p"><button data-v="0" aria-pressed="true">Tutti</button><button data-v="50" aria-pressed="false">50+</button><button data-v="150" aria-pressed="false">150+</button><button data-v="300" aria-pressed="false">300+</button></div>
-    </div>
-    <div class="more">
-     <button class="fav" id="f-fav" aria-pressed="false"><svg><use href="#i-star"/></svg>Solo preferiti</button>
-     <label class="chk"><input type="checkbox" id="f-ru"> Server russi</label>
-    </div>
-   </div>
+<section class="wrap pins" id="pins" aria-label="I tuoi server" hidden></section>
+
+<section class="wrap find" id="wipe" aria-label="Filtri">
+ <div class="frow">
+  <label class="search"><svg><use href="#i-search"/></svg><input class="q" id="f-q" type="search" placeholder="Cerca" aria-label="Cerca server" autocomplete="off"></label>
+  <p class="cnt" id="f-cnt" aria-live="polite"></p>
+  <button class="clr" id="f-clr" hidden>Azzera filtri</button>
+ </div>
+ <div class="chips">
+  <div class="cg" id="f-g" role="group" aria-label="Gruppo"><button class="chip" data-v="1" aria-pressed="false">Solo</button><button class="chip" data-v="2" aria-pressed="false">Duo</button><button class="chip" data-v="3" aria-pressed="false">Trio</button><button class="chip" data-v="4" aria-pressed="false">Quad</button></div>
+  <div class="cg" id="f-r" role="group" aria-label="Moltiplicatore"><button class="chip" data-v="van" aria-pressed="false">Vanilla</button><button class="chip" data-v="2" aria-pressed="false">2x</button><button class="chip" data-v="3" aria-pressed="false">3x</button><button class="chip" data-v="5" aria-pressed="false">5x</button></div>
+  <div class="cg">
+   <select class="pick" id="f-cc" aria-label="Paese" hidden><option value="">Tutti i paesi</option></select>
+   <select class="pick" id="f-p" aria-label="Giocatori"><option value="0">Giocatori: tutti</option><option value="50">Giocatori: 50+</option><option value="150">Giocatori: 150+</option><option value="300">Giocatori: 300+</option></select>
+   <button class="chip" id="f-ru" aria-pressed="false">Server russi</button>
   </div>
  </div>
+</section>
+
+<div id="sn"></div>
+<nav class="bar" aria-label="Giorni">
+ <div class="wrap"><div class="tabs" id="tabs" role="tablist"></div></div>
 </nav>
+<div class="toast" id="toast" role="status"></div>
 
 <style>
-main{padding:12px 0 56px}
+main{padding:12px 0 clamp(242px,33.9vw,429px)}
 .slots{position:relative}
 .slots::before{content:"";position:absolute;left:5px;top:28px;bottom:28px;width:2px;margin-left:-1px;background:var(--line)}
 .slot{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px 20px;padding:12px 0}
@@ -191,7 +223,7 @@ main{padding:12px 0 56px}
 .tm .go{color:var(--amber)}
 .its,.flat{display:flex;flex-direction:column;gap:12px}
 .flat{padding:12px 0}
-.card{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:12px 24px;padding:20px;background:rgba(37,35,30,.86);border:1px solid var(--line);border-radius:14px;transition:border-color .15s var(--ease)}
+.card{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:12px 24px;padding:20px;background:rgba(37,35,30,.82);border:1px solid var(--line);border-radius:14px;transition:border-color .15s var(--ease)}
 .card:hover{border-color:var(--line2)}
 .cb{display:flex;flex-direction:column;gap:8px}
 .when{font-size:14px;color:var(--mute)}
@@ -207,8 +239,8 @@ main{padding:12px 0 56px}
 .meta{font-size:15px;color:var(--mute)}
 .meta .est{color:var(--amber)}
 .cmd{display:flex;align-items:stretch;max-width:480px;min-height:44px;margin-top:4px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);overflow:hidden}
-.cmd code{flex:1;display:flex;align-items:center;padding:8px 12px;font:500 14px/1.35 var(--mono);overflow-wrap:anywhere;user-select:all}
-.cmd code::before{content:">";margin-right:8px;color:var(--red);user-select:none}
+.cmd code{flex:1;align-self:center;padding:8px 12px 8px 30px;text-indent:-18px;font:500 14px/1.35 var(--mono);user-select:all}
+.cmd code::before{content:">";display:inline-block;width:18px;text-indent:0;color:var(--red);user-select:none}
 .cp{flex:none;display:inline-flex;align-items:center;gap:8px;border:0;border-left:1px solid var(--line);background:var(--panel2);padding:0 16px;font-weight:500;transition:background-color .15s var(--ease),color .15s var(--ease)}
 .cp svg{width:16px;height:16px}
 .cp:hover{background:#38342c}
@@ -217,6 +249,10 @@ main{padding:12px 0 56px}
 .cp.ok .cy{display:none}
 .cp.ok .ck{display:block}
 .note{font-size:14px;line-height:1.4;color:var(--mute)}
+.lk{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px}
+.lk a{display:inline-flex;align-items:center;gap:6px;min-height:32px;color:var(--mute);text-decoration:none;transition:color .15s var(--ease)}
+.lk a:hover{color:var(--ink)}
+.lk svg{width:16px;height:16px}
 .sx{display:flex;flex-direction:column;gap:8px;padding-top:2px}
 .pn{white-space:nowrap;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
 .pn b{font-size:20px;font-weight:600;color:var(--ink)}
@@ -224,6 +260,14 @@ main{padding:12px 0 56px}
 .pb i{display:block;height:100%;border-radius:2px;background:var(--mute)}
 .pe{font-size:14px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 .empty{padding:40px 0;color:var(--mute);font-size:17px}
+.fresh{padding:12px 0 20px}
+.fresh .flat{padding:12px 0 0}
+.when .ok{color:var(--green)}
+.lnk{margin-top:8px;height:40px;padding:0 4px;border:0;background:none;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.lnk:hover{color:var(--ink)}
+.more{display:flex;justify-content:center;align-items:baseline;gap:10px;width:100%;height:48px;margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-weight:500;transition:background-color .15s var(--ease)}
+.more:hover{background:var(--panel2)}
+.more span{color:var(--mute);font-size:14px;font-weight:400}
 @media(max-width:760px){
  .slots::before{display:none}
  .slot{grid-template-columns:1fr;padding:12px 0 8px}
@@ -233,7 +277,7 @@ main{padding:12px 0 56px}
  .tm span{margin:0}
  .card{display:flex;flex-direction:column;gap:8px;padding:16px}
  .cb{display:contents}
- .when{order:0}.nm{order:1}.meta{order:2}.sx{order:3}.cmd{order:4;max-width:none}.note{order:5}
+ .when{order:0}.nm{order:1}.meta{order:2}.sx{order:3}.cmd{order:4;max-width:none}.lk{order:5}.note{order:6}
  .sx{flex-direction:row;align-items:center;gap:12px;padding:0}
  .pb{flex:1;max-width:160px}
 }
@@ -243,17 +287,55 @@ main{padding:12px 0 56px}
 </main>
 
 <style>
-footer{border-top:1px solid var(--line);background:var(--bg);padding:32px 0 56px;color:var(--mute);font-size:15px}
-footer p{max-width:680px}
-footer p+p{margin-top:12px}
+footer{position:relative;background:var(--bg);padding:32px 0 40px;color:var(--mute);font-size:15px}
+footer::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:clamp(36px,6vw,72px);background:linear-gradient(rgba(27,26,22,0),var(--bg));pointer-events:none}
+.fgrid{display:grid;grid-template-columns:1.1fr 1fr 1.3fr;gap:32px 48px}
+.fcol{scroll-margin-top:96px}
+.fcol h2{margin-bottom:12px;font-size:16px;color:var(--ink)}
+.fcol .brand{margin-bottom:12px;color:var(--ink)}
+.fcol ol{margin:0 0 12px;padding:0;list-style:none;counter-reset:n}
+.fcol li{position:relative;padding:4px 0 4px 32px;counter-increment:n}
+.fcol li::before{content:counter(n);position:absolute;left:0;top:5px;display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--panel2);color:var(--ink);font-size:13px;font-weight:600}
+.fcol code{font:500 13px var(--mono);color:var(--ink)}
 footer .est{color:var(--amber)}
-footer .fine{font-size:14px;color:var(--dim)}
+.faq details{border-top:1px solid var(--line)}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;color:var(--ink);cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;color:var(--mute);font-size:18px;line-height:1}
+.faq details[open] summary::after{content:"\2212"}
+.faq details p{padding:0 0 12px}
+.fbot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;margin-top:32px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--dim)}
+.fbot a{color:var(--mute);text-underline-offset:3px}
+.fbot a:hover{color:var(--ink)}
+@media(max-width:860px){.fgrid{grid-template-columns:1fr;gap:28px}}
 </style>
 <footer>
  <div class="wrap">
-  <p>Per entrare premi Copia, apri Rust, premi F1 e incolla. Conviene entrare 10 o 15 minuti prima, così eviti la coda. Con la stella segui un server e lo trovi in cima.</p>
-  <p>Dati dalla lista server di Steam, aggiornati ogni 30 minuti. Gli orari segnati come <span class="est">stima</span> si basano su un solo wipe visto. Gli orari possono cambiare, quindi nel dubbio guarda il Discord del server. Il force wipe è il primo giovedì del mese alle 20:00.</p>
-  <p class="fine">Sito non ufficiale, non collegato a Facepunch Studios.</p>
+  <div class="fgrid">
+   <div class="fcol">
+    <div class="brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#cd412b"/><path d="M9 22V10h7.5a4 4 0 0 1 0 8H13m3 0 4 4" stroke="#fff4ea" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Wipe Rust EU</div>
+    <p>Il calendario dei wipe dei server Rust in Europa, in ora italiana. I dati arrivano dalla lista server di Steam e si aggiornano ogni 30 minuti.</p>
+   </div>
+   <div class="fcol" id="guida">
+    <h2>Come entrare in un server</h2>
+    <ol>
+     <li>Premi Copia sul server che ti interessa</li>
+     <li>Apri Rust e premi <code>F1</code> per la console</li>
+     <li>Incolla il comando e premi Invio</li>
+    </ol>
+    <p>Entra 10 o 15 minuti prima del wipe, così eviti la coda. Con la stella segui fino a 3 server e li trovi in cima alla pagina.</p>
+   </div>
+   <div class="fcol faq" id="domande">
+    <h2>Domande</h2>
+    <details><summary>Da dove arrivano gli orari?</summary><p>Il sito guarda quando ogni server ha wipato le ultime volte e da lì calcola il prossimo wipe. Se il server dichiara un orario fisso, vale quello.</p></details>
+    <details><summary><span>Cosa vuol dire <span class="est">stima</span>?</span></summary><p>Che di quel server si è visto un solo wipe, quindi l'orario è meno sicuro. Nel dubbio guarda il suo sito o il suo Discord.</p></details>
+    <details><summary>Quando è il force wipe?</summary><p>Il primo giovedì del mese alle 20:00, ora italiana. Quel giorno wipano tutti i server.</p></details>
+    <details><summary>Sito e mappa da dove vengono?</summary><p>Li dichiara ogni server. Il link alla mappa apre l'immagine della mappa attuale, quella che vedi anche in gioco.</p></details>
+    <details><summary>Dove restano preferiti e filtri?</summary><p>Solo nel tuo browser. Non ci sono account né cookie.</p></details>
+   </div>
+  </div>
+  <div class="fbot"><p>Sito non ufficiale, non collegato a Facepunch Studios. Rust è un marchio di Facepunch Studios.</p><a href="#top">Torna su</a></div>
  </div>
 </footer>
 
@@ -277,30 +359,53 @@ const CYR = /[Ѐ-ӿ]/;
 
 let store = {};
 try { store = JSON.parse(localStorage.getItem("rw") || "{}"); } catch(e) {}
-const st = Object.assign({g:"0",t:"all",p:"0",fav:false,ru:false,favs:[]}, store);
+const MAXF = 3;
+const st = Object.assign({g:[],r:[],cc:"",p:"0",ru:false,favs:[],fn:{}}, store);
+if (!Array.isArray(st.g)) st.g = st.g === "2" || st.g === "3" ? [+st.g] : [];
+st.g = st.g.map(Number).filter(v => v >= 1 && v <= 5);
+if (!Array.isArray(st.r)) st.r = st.t === "van" ? ["van"] : [];
+if (!Array.isArray(st.favs)) st.favs = [];
+if (!st.fn || typeof st.fn !== "object") st.fn = {};
+st.favs = st.favs.slice(0, MAXF); delete st.t; delete st.fav;
 const save = () => { try { localStorage.setItem("rw", JSON.stringify(st)); } catch(e) {} };
-let DATA = null, TAB = "d0", Q = "";
+// le liste si mostrano a pezzi: i server possono essere migliaia
+const STEP = 60;
+let DATA = null, TAB = "d0", Q = "", HASCC = false, LIM = STEP;
 
 const pop = s => s.ex ?? Math.max(s.pk || 0, s.p || 0);
+// limite di gruppo: da 5 in su, o non dichiarato (g = 0), sta tutto in "5 o più"
+const GROUPS = [[1,"Solo"],[2,"Duo"],[3,"Trio"],[4,"Quad"],[5,"5 o più"]];
+const gk = s => s.g >= 1 && s.g <= 4 ? s.g : 5;
+const RATES = [["van","Vanilla"],["mod","Modded 1x"],["1.5","1.5x"],["2","2x"],["3","3x"],["5","5x"],["10","10x e oltre"]];
+const bucket = s => s.r === 1 ? (s.md ? "mod" : "van") : s.r <= 1.5 ? "1.5" : s.r <= 2 ? "2" : s.r <= 3 ? "3" : s.r <= 5 ? "5" : "10";
+let RN = null; try { RN = new Intl.DisplayNames(["it"], {type:"region"}); } catch(e) {}
+const land = cc => { try { return (RN && RN.of(cc)) || cc; } catch(e) { return cc; } };
 function pass(s){
- if (st.g !== "0" && String(s.g) !== st.g) return false;
- if (st.t === "van" && (s.r !== 1 || s.md)) return false;
- if (st.t === "3x" && s.r > 3) return false;
+ if (st.g.length && !st.g.includes(gk(s))) return false;
+ if (st.r.length && !st.r.includes(bucket(s))) return false;
+ if (HASCC && st.cc && s.cc !== st.cc) return false;
  if (+st.p && pop(s) < +st.p) return false;
- if (st.fav && !st.favs.includes(s.c)) return false;
- if (!st.ru && CYR.test(s.n)) return false;
+ if (!st.ru && !(HASCC && st.cc === "RU") && CYR.test(s.n)) return false;
  if (Q && !s.n.toLowerCase().includes(Q)) return false;
  return true;
 }
-const groupName = s => s.g === 2 ? "Duo" : s.g === 3 ? "Trio" : "Max " + s.g;
+const groupName = s => s.g > 4 ? "Team max " + s.g : s.g > 0 ? GROUPS[s.g - 1][1] : "";
 const typeName = s => s.r === 1 && !s.md ? "Vanilla" : s.r === 1 ? "Modded" : s.r + "x";
 function meta(s){
  const flag = s.cf === "stima" ? ' · <span class="est">stima</span>' : s.cf === "force" || s.cf === "mensile" ? " · force wipe" : "";
- return groupName(s) + " · " + esc(typeName(s)) + flag;
+ return [esc(groupName(s)), esc(typeName(s)), s.cc ? esc(land(s.cc)) : ""].filter(Boolean).join(" · ") + flag;
 }
 function cmdLine(s){
  const cmd = "client.connect " + s.c;
- return '<div class="cmd"><code>' + esc(cmd) + '</code><button class="cp" data-copy="' + esc(cmd) + '" aria-label="Copia il comando">' + icon("copy","cy") + icon("check","ck") + '<span class="cl">Copia</span></button></div>';
+ return '<div class="cmd"><code>client.connect <span class="nw">' + esc(s.c) + '</span></code><button class="cp" data-copy="' + esc(cmd) + '" aria-label="Copia il comando">' + icon("copy","cy") + icon("check","ck") + '<span class="cl">Copia</span></button></div>';
+}
+// sito e mappa li dichiara il server: si accettano solo indirizzi http e https
+const safe = u => typeof u === "string" && /^https?:\/\//i.test(u) ? u : "";
+function links(s){
+ const w = safe(s.w), m = safe(s.mp);
+ if (!w && !m) return "";
+ const ext = ' target="_blank" rel="noopener noreferrer nofollow"';
+ return '<p class="lk">' + (w ? '<a href="' + esc(w) + '"' + ext + ">" + icon("out") + (/discord/i.test(w) ? "Discord" : "Sito del server") + "</a>" : "") + (m ? '<a href="' + esc(m) + '"' + ext + ">" + icon("map") + "Mappa</a>" : "") + "</p>";
 }
 function players(s){
  const pct = s.m ? Math.min(100, s.p / s.m * 100) : 0;
@@ -312,16 +417,46 @@ function relative(ms){
 }
 function card(s, when){
  const fav = st.favs.includes(s.c);
- return '<article class="card"><div class="cb">' + (when ? '<p class="when">' + when + "</p>" : "") + '<div class="nm"><h3>' + esc(s.n) + '</h3><button class="star" data-fav="' + esc(s.c) + '" aria-pressed="' + fav + '" aria-label="' + (fav ? "Togli dai preferiti" : "Aggiungi ai preferiti") + '">' + icon("star") + '</button></div><p class="meta">' + meta(s) + "</p>" + cmdLine(s) + (s.no ? '<p class="note">' + esc(s.no) + "</p>" : "") + '</div><div class="sx">' + players(s) + "</div></article>";
+ return '<article class="card"><div class="cb">' + (when ? '<p class="when">' + when + "</p>" : "") + '<div class="nm"><h3>' + esc(s.n) + '</h3><button class="star" data-fav="' + esc(s.c) + '" aria-pressed="' + fav + '" aria-label="' + (fav ? "Togli dai preferiti" : "Aggiungi ai preferiti") + '">' + icon("star") + '</button></div><p class="meta">' + meta(s) + "</p>" + cmdLine(s) + links(s) + (s.no ? '<p class="note">' + esc(s.no) + "</p>" : "") + '</div><div class="sx">' + players(s) + "</div></article>";
 }
 
+function pin(s){
+ const head = '<div class="nm"><h3>' + esc(s.n) + '</h3><button class="star" data-fav="' + esc(s.c) + '" aria-pressed="true" aria-label="Togli dai tuoi server">' + icon("star") + "</button></div>";
+ if (s.gone) return '<article class="pin">' + head + '<p class="meta">Ora non è in lista</p></article>';
+ const w = s.nw ? "<b>" + dayLabel(s.nw*1000) + " alle " + hm(s.nw*1000) + "</b> · " + relative(s.nw*1000) : "Orario non noto";
+ return '<article class="pin"><p class="pw">' + w + "</p>" + head + '<p class="meta">' + meta(s) + " · " + esc(s.p) + "/" + esc(s.m) + "</p>" + cmdLine(s) + links(s) + "</article>";
+}
+function renderPins(){
+ const el = document.getElementById("pins");
+ if (!st.favs.length) { el.hidden = true; el.innerHTML = ""; return; }
+ const by = new Map(DATA.s.map(s => [s.c, s]));
+ const items = st.favs.map(c => by.get(c) || {c, n: st.fn[c] || c, gone: 1}).sort((a,b) => (a.nw ?? 9e12) - (b.nw ?? 9e12));
+ el.hidden = false;
+ el.innerHTML = '<h2 class="sec"><b>I tuoi server</b>' + st.favs.length + " di " + MAXF + '</h2><div class="pg">' + items.map(pin).join("") + '<p class="pin free">Posto libero</p>'.repeat(MAXF - items.length) + "</div>";
+}
+function renderFilters(){
+ const chip = ([k,l]) => '<button class="chip" data-v="' + k + '" aria-pressed="false">' + l + "</button>";
+ const hg = new Set(DATA.s.map(gk));
+ document.getElementById("f-g").innerHTML = GROUPS.filter(([k]) => hg.has(k) || st.g.includes(k)).map(chip).join("");
+ const have = new Set(DATA.s.map(bucket));
+ document.getElementById("f-r").innerHTML = RATES.filter(([k]) => have.has(k) || st.r.includes(k)).map(chip).join("");
+ const n = {}; for (const s of DATA.s) if (s.cc) n[s.cc] = (n[s.cc] || 0) + 1;
+ const cs = Object.keys(n).sort((a,b) => n[b] - n[a] || land(a).localeCompare(land(b), "it"));
+ HASCC = cs.length > 0;
+ if (st.cc && !n[st.cc]) cs.push(st.cc);
+ const sel = document.getElementById("f-cc");
+ sel.hidden = !HASCC;
+ sel.innerHTML = '<option value="">Tutti i paesi</option>' + cs.map(c => '<option value="' + esc(c) + '">' + esc(land(c)) + " (" + (n[c] || 0) + ")</option>").join("");
+ syncControls();
+}
+const wiped = s => '<span class="ok">Wipato ' + ago(s.lw*1000) + "</span>, alle " + hm(s.lw*1000);
 function dayKeys(){const out=[];const now=Date.now();for(let i=0;i<7;i++){const p=P(now+i*864e5);out.push({id:"d"+i,key:p.key,wd:DAYS[p.wd],num:p.d,i})}return out}
 function lists(){
  const ok = DATA.s.filter(pass);
- const days = dayKeys().map(d => ({...d, items: ok.filter(s => s.nw && P(s.nw*1000).key === d.key).sort((a,b)=>a.nw-b.nw||pop(b)-pop(a))}));
+ const days = dayKeys().map(d => ({...d, items: ok.filter(s => s.dk === d.key).sort((a,b)=>a.nw-b.nw||pop(b)-pop(a))}));
  const recent = ok.filter(s => s.lw && Date.now() - s.lw*1000 < 48*3600e3).sort((a,b)=>b.lw-a.lw);
  const all = ok.slice().sort((a,b)=>pop(b)-pop(a));
- return {days, recent, all};
+ return {days, recent, all, n: ok.length};
 }
 
 function renderTabs(L){
@@ -335,33 +470,37 @@ function renderTabs(L){
 }
 function renderList(L){
  const el = document.getElementById("list");
+ const more = n => n > LIM ? '<button class="more" data-more>Mostra altri<span>ne restano ' + (n - LIM) + "</span></button>" : "";
  if (TAB === "recent" || TAB === "all") {
-  const items = TAB === "recent" ? L.recent : L.all.slice(0, 300);
+  const items = TAB === "recent" ? L.recent : L.all;
   if (!items.length) { el.innerHTML = '<p class="empty">' + (TAB === "recent" ? "Nessun wipe nelle ultime 48 ore con questi filtri" : "Nessun server con questi filtri") + "</p>"; return; }
-  el.innerHTML = '<div class="flat">' + items.map(s => card(s, TAB === "recent"
-   ? '<span class="go">Wipato ' + ago(s.lw*1000) + "</span>, alle " + hm(s.lw*1000)
-   : s.nw ? "<b>" + dayLabel(s.nw*1000) + " alle " + hm(s.nw*1000) + "</b>" : "Orario non noto")).join("") + "</div>";
+  el.innerHTML = '<div class="flat">' + items.slice(0, LIM).map(s => card(s, TAB === "recent"
+   ? wiped(s)
+   : s.nw ? "<b>" + dayLabel(s.nw*1000) + " alle " + hm(s.nw*1000) + "</b>" : "Orario non noto")).join("") + "</div>" + more(items.length);
   return;
  }
  const day = L.days.find(d => d.id === TAB) || L.days[0];
- if (!day.items.length) { el.innerHTML = '<p class="empty">Nessun wipe con questi filtri</p>'; return; }
+ // oggi si parte dai server wipati nelle ultime 12 ore: sono quelli in cui entrare adesso
+ const fresh = day.i === 0 ? L.recent.filter(s => Date.now() - s.lw*1000 < 12*3600e3) : [];
+ const head = fresh.length ? '<section class="fresh" aria-label="Wipati da poco"><h2 class="sec"><b>Wipati da poco</b>ultime 12 ore</h2><div class="flat">' + fresh.slice(0, 4).map(s => card(s, wiped(s))).join("") + "</div>" + (L.recent.length > Math.min(4, fresh.length) ? '<button class="lnk" data-go="recent">Vedi tutti i wipe delle ultime 48 ore</button>' : "") + "</section>" : "";
+ if (!day.items.length) { el.innerHTML = head ? head + '<p class="empty">Oggi non ne arrivano altri con questi filtri</p>' : '<p class="empty">Nessun wipe con questi filtri</p>'; return; }
  const groups = [];
- for (const s of day.items) { const t = hm(s.nw*1000), g = groups.at(-1); if (g && g.t === t) g.items.push(s); else groups.push({t, ms:s.nw*1000, items:[s]}); }
+ for (const s of day.items.slice(0, LIM)) { const t = hm(s.nw*1000), g = groups.at(-1); if (g && g.t === t) g.items.push(s); else groups.push({t, ms:s.nw*1000, items:[s]}); }
  const nxt = day.i === 0 ? groups.findIndex(g => g.ms > Date.now() - 1800000) : -1;
- el.innerHTML = '<div class="slots">' + groups.map((g, i) => '<section class="slot' + (i === nxt ? " nxt" : "") + '" aria-label="Wipe alle ' + g.t + '"><div class="tm"><b>' + g.t + "</b>" + relative(g.ms) + '</div><div class="its">' + g.items.map(s => card(s)).join("") + "</div></section>").join("") + "</div>";
+ el.innerHTML = head + (head ? '<h2 class="sec"><b>In arrivo oggi</b></h2>' : "") + '<div class="slots">' + groups.map((g, i) => '<section class="slot' + (i === nxt ? " nxt" : "") + '" aria-label="Wipe alle ' + g.t + '"><div class="tm"><b>' + g.t + "</b>" + relative(g.ms) + '</div><div class="its">' + g.items.map(s => card(s)).join("") + "</div></section>").join("") + "</div>" + more(day.items.length);
 }
 let heroTarget = null;
 function renderHero(){
  const now = Date.now();
  const pool = DATA.s.filter(pass).filter(s => s.nw && s.nw*1000 > now - 1800000);
- const favs = pool.filter(s => st.favs.includes(s.c));
  const good = pool.filter(s => pop(s) >= 50 || s.cf === "dichiarato");
- const src = favs.length ? favs : good.length ? good : pool;
+ const src = good.length ? good : pool;
  const s = src.sort((a,b)=>a.nw-b.nw)[0];
  const el = document.getElementById("hero");
  if (!s) { heroTarget = null; el.innerHTML = '<div class="msg"><h2>Nessun wipe in arrivo con questi filtri</h2></div>'; return; }
  heroTarget = s.nw*1000;
- el.innerHTML = '<section class="next" aria-label="Prossimo wipe"><div class="nx"><p class="lab"><span class="dot"></span>' + (favs.length ? "Prossimo wipe tra i preferiti" : "Prossimo wipe") + "</p><h2>" + esc(s.n) + '</h2><p class="meta"><span class="nw">' + dayLabel(heroTarget) + " alle <b>" + hm(heroTarget) + "</b></span> · " + meta(s) + "</p>" + cmdLine(s) + '</div><div class="cd"><p class="lab">Mancano</p><div class="big" id="cdv" role="timer"></div></div></section>';
+ el.innerHTML = '<section class="next" aria-label="Prossimo wipe"><div class="nx"><p class="lab"><span class="dot"></span>' + "Prossimo wipe" + "</p><h2>" + esc(s.n) + '</h2><p class="meta"><span class="nw">' + dayLabel(heroTarget) + " alle <b>" + hm(heroTarget) + "</b></span> · " + meta(s) + "</p>" + cmdLine(s) + '</div><div class="cd"><p class="lab">Mancano</p><div class="big" id="cdv" role="timer"></div></div></section>';
+ if (!el.dataset.seen) { el.dataset.seen = 1; el.classList.add("in"); setTimeout(() => el.classList.remove("in"), 700); }
  tick();
 }
 function tick(){
@@ -377,29 +516,53 @@ function renderStat(){
  document.getElementById("stat").innerHTML = age > 3*3600e3 ? '<span class="old">Dati fermi da ' + ago(DATA.u*1000).replace(" fa","") + "</span>" : "Aggiornato " + ago(DATA.u*1000);
  if (DATA.fw) { const p = P(DATA.fw*1000); document.getElementById("fwc").textContent = "Force wipe " + DAYS[p.wd] + " " + p.d + " " + MONTHS[p.mo-1] + ", " + p.h + ":" + p.mi; }
 }
-function render(){ if (!DATA) return; const L = lists(); renderTabs(L); renderList(L); renderHero(); renderStat(); }
+function render(){
+ if (!DATA) return;
+ const L = lists(); renderTabs(L); renderList(L); renderHero(); renderPins(); renderStat();
+ document.getElementById("f-cnt").textContent = L.n + " server";
+ stick();
+}
 
 function syncControls(){
- for (const [id,k] of [["f-g","g"],["f-t","t"],["f-p","p"]]) document.querySelectorAll("#"+id+" button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === st[k])));
- document.getElementById("f-fav").setAttribute("aria-pressed", String(st.fav));
- document.getElementById("f-ru").checked = st.ru;
- const n = (st.g !== "0") + (st.t !== "all") + (st.p !== "0") + st.fav + st.ru;
- document.getElementById("f-n").textContent = n || "";
+ document.querySelectorAll("#f-g .chip").forEach(b => b.setAttribute("aria-pressed", String(st.g.includes(+b.dataset.v))));
+ document.querySelectorAll("#f-r .chip").forEach(b => b.setAttribute("aria-pressed", String(st.r.includes(b.dataset.v))));
+ const cc = document.getElementById("f-cc"), p = document.getElementById("f-p");
+ cc.value = st.cc; cc.classList.toggle("on", !!st.cc);
+ p.value = st.p; p.classList.toggle("on", st.p !== "0");
+ document.getElementById("f-ru").setAttribute("aria-pressed", String(st.ru));
+ document.getElementById("f-clr").hidden = !(st.g.length || st.r.length || st.cc || st.p !== "0" || st.ru || Q);
 }
-for (const [id,k] of [["f-g","g"],["f-t","t"],["f-p","p"]]) document.getElementById(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st[k] = b.dataset.v; save(); syncControls(); render(); });
-document.getElementById("f-fav").addEventListener("click", () => { st.fav = !st.fav; save(); syncControls(); render(); });
-document.getElementById("f-ru").addEventListener("change", e => { st.ru = e.target.checked; save(); syncControls(); render(); });
-document.getElementById("f-q").addEventListener("input", e => { Q = e.target.value.trim().toLowerCase(); render(); });
-document.getElementById("f-tog").addEventListener("click", e => {
- const open = e.currentTarget.getAttribute("aria-expanded") !== "true";
- e.currentTarget.setAttribute("aria-expanded", String(open));
- document.getElementById("filters").classList.toggle("open", open);
- document.querySelector(".bar").classList.toggle("open", open);
-});
-document.getElementById("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (!b) return; TAB = b.dataset.tab; render(); });
+const flip = (a, v) => a.includes(v) ? a.filter(x => x !== v) : a.concat(v);
+const changed = () => { LIM = STEP; save(); syncControls(); render(); };
+document.getElementById("f-g").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) { st.g = flip(st.g, +b.dataset.v); changed(); } });
+document.getElementById("f-r").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) { st.r = flip(st.r, b.dataset.v); changed(); } });
+document.getElementById("f-cc").addEventListener("change", e => { st.cc = e.target.value; changed(); });
+document.getElementById("f-p").addEventListener("change", e => { st.p = e.target.value; changed(); });
+document.getElementById("f-ru").addEventListener("click", () => { st.ru = !st.ru; changed(); });
+document.getElementById("f-q").addEventListener("input", e => { Q = e.target.value.trim().toLowerCase(); LIM = STEP; syncControls(); render(); });
+document.getElementById("f-clr").addEventListener("click", () => { st.g = []; st.r = []; st.cc = ""; st.p = "0"; st.ru = false; Q = ""; document.getElementById("f-q").value = ""; changed(); });
+const bar = document.querySelector(".bar"), sn = document.getElementById("sn");
+const stick = () => bar.classList.toggle("stuck", sn.getBoundingClientRect().bottom < 1);
+addEventListener("scroll", stick, {passive:true}); addEventListener("resize", stick);
+let toastT = 0;
+function toast(msg){ const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 3200); }
+document.getElementById("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (!b) return; TAB = b.dataset.tab; LIM = STEP; render(); });
 document.addEventListener("click", e => {
  const f = e.target.closest("[data-fav]");
- if (f) { const c = f.dataset.fav; st.favs = st.favs.includes(c) ? st.favs.filter(x => x !== c) : st.favs.concat(c); save(); render(); return; }
+ if (f) {
+  const c = f.dataset.fav, has = st.favs.includes(c);
+  if (!has && st.favs.length >= MAXF) { toast("Puoi seguire al massimo " + MAXF + " server. Togli una stella per cambiarne uno."); return; }
+  if (has) { st.favs = st.favs.filter(x => x !== c); delete st.fn[c]; }
+  else { st.favs = st.favs.concat(c); const s = DATA && DATA.s.find(x => x.c === c); if (s) st.fn[c] = s.n; }
+  // i tuoi server stanno sopra la lista: tieni ferma la riga che hai toccato
+  const inList = f.closest("#list"), m = document.querySelector("main"), y0 = m.getBoundingClientRect().top;
+  save(); render();
+  if (inList) { scrollBy(0, m.getBoundingClientRect().top - y0); if (!has) toast("Aggiunto ai tuoi server, in cima alla pagina"); }
+  return;
+ }
+ const go = e.target.closest("[data-go]");
+ if (e.target.closest("[data-more]")) { LIM += STEP; render(); return; }
+ if (go) { TAB = go.dataset.go; LIM = STEP; render(); document.getElementById("sn").scrollIntoView(); return; }
  const b = e.target.closest("[data-copy]"); if (!b) return;
  const code = b.previousElementSibling, label = b.querySelector(".cl");
  const fallback = () => { try { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); label.textContent = "Selezionato"; } catch(_) {} };
@@ -410,7 +573,7 @@ document.addEventListener("click", e => {
 async function load(){
  const bust = "?t=" + Math.floor(Date.now() / 300000);
  for (const u of ["/data.json" + bust, RAW + bust]) {
-  try { const r = await fetch(u, {cache:"no-store"}); if (!r.ok) continue; const j = await r.json(); if (j && Array.isArray(j.s)) { DATA = j; render(); return; } } catch(e) {}
+  try { const r = await fetch(u, {cache:"no-store"}); if (!r.ok) continue; const j = await r.json(); if (j && Array.isArray(j.s)) { for (const s of j.s) s.dk = s.nw ? P(s.nw*1000).key : ""; DATA = j; renderFilters(); render(); return; } } catch(e) {}
  }
  if (!DATA) {
   document.getElementById("stat").textContent = "In attesa dei primi dati";
@@ -425,21 +588,22 @@ setInterval(load, 600000);
 }
 </script>
 <script>
-// Sfondo: in cima l'isola al tramonto con parallasse, scendendo la terra
-// e poi una galleria della metro in cui si avanza scorrendo la lista.
-// Paesaggio e terra si preparano una volta (per larghezza), la galleria a ogni frame.
+// Sfondo: in cima l'isola al tramonto con parallasse. Scorrendo si scende nel terreno:
+// radici, ossa e scheletri nel fango, sempre più buio, e in fondo alla pagina la luce
+// della galleria della metro vista in sezione. Tutto si prepara una volta (per larghezza)
+// su canvas d'appoggio; a ogni frame si copiano solo le parti visibili.
 {
 const cv = document.getElementById("world"), ctx = cv.getContext && cv.getContext("2d");
 if (ctx) {
 const still = matchMedia("(prefers-reduced-motion: reduce)");
-const top = document.querySelector(".top"), main = document.querySelector("main");
+const top = document.querySelector(".top"), foot = document.querySelector("footer"), intro = document.querySelector(".intro");
 const PI = Math.PI, TAU = PI * 2;
 const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 function ridge(r, n, rough){ const a = new Float32Array(n + 1); a[0] = r() * 2 - 1; a[n] = r() * 2 - 1; for (let st = n, amp = 1; st > 1; st >>= 1, amp *= rough) for (let i = st >> 1; i < n; i += st) a[i] = (a[i - (st >> 1)] + a[i + (st >> 1)]) / 2 + (r() * 2 - 1) * amp; return a; }
 const at = (a, x) => { const f = Math.max(0, Math.min(1, x / 1440)) * (a.length - 1), i = Math.floor(f), k = f - i; return a[i] * (1 - k) + a[Math.min(i + 1, a.length - 1)] * k; };
 const rgb = (c, l, a) => "rgba(" + Math.min(255, c[0] * l | 0) + "," + Math.min(255, c[1] * l | 0) + "," + Math.min(255, c[2] * l | 0) + "," + (a ?? 1) + ")";
 
-let D = 1, DW = 0, S = 1, L = null, GRAIN = null;
+let D = 1, DW = 0, EW = 0, S = 1, ST = 1, L = null, GRAIN = null;
 const SH = 340, HOR = 200, SUN = [980, 182];
 
 function mk(w, h){ const c = document.createElement("canvas"); c.width = Math.ceil(w * D); c.height = Math.ceil(h * D); const x = c.getContext("2d"); x.scale(D, D); return [c, x]; }
@@ -476,7 +640,7 @@ function cloud(c, r, x, y, w, h){
 
 function build(W){
  D = Math.min(devicePixelRatio || 1, 1.5);
- DW = Math.max(W, 760); S = DW / 1440;
+ DW = Math.max(W, 760); S = DW / 1440; EW = W; ST = Math.max(.55, Math.min(1, W / 1280));
  const far = ridge(rng(3), 256, .55), mid = ridge(rng(7), 256, .52), near = ridge(rng(13), 512, .6);
  const sm = (x, a, b) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
  const yFar = x => HOR - Math.max(0, 30 + at(far, x) * 34 + 34 * (1 - sm(x, 380, 620)) + 56 * sm(x, 1020, 1240) - 70 * Math.exp(-Math.pow((x - 930) / 170, 2)));
@@ -498,6 +662,9 @@ function build(W){
   }
   g = c.createLinearGradient(0, HOR - 30, 0, HOR + 20); g.addColorStop(0, "rgba(220,130,70,0)"); g.addColorStop(.6, "rgba(220,130,70,.18)"); g.addColorStop(1, "rgba(220,130,70,0)");
   c.fillStyle = g; c.fillRect(0, HOR - 30, 1440, 50);
+  // in alto il disegno sfuma nel cielo di fondo, altrimenti l'alone del sole resta tagliato di netto
+  c.globalCompositeOperation = "destination-out"; g = c.createLinearGradient(0, 0, 0, 90); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
+  c.fillStyle = g; c.fillRect(0, 0, 1440, 90); c.globalCompositeOperation = "source-over";
  });
 
  const farL = layer(c => {
@@ -567,102 +734,567 @@ function build(W){
   for (const [x, h] of [[24, 150], [58, 112], [96, 176], [140, 120], [186, 96], [228, 70], [1290, 88], [1324, 132], [1362, 160], [1404, 118], [1434, 140]]) pine(c, r, x, yNear(x) + 6, h);
  });
 
- const [earth, ex] = mk(DW, 1000);
- { const r = rng(51), c = ex;
-  let g = c.createLinearGradient(0, 0, 0, 1000); g.addColorStop(0, "#13120e"); g.addColorStop(.05, "#1c1712"); g.addColorStop(.5, "#16120e"); g.addColorStop(1, "#0f0d0a");
-  c.fillStyle = g; c.fillRect(0, 0, DW, 1000);
-  for (let i = 0; i < 9; i++) { const y = 60 + i * 105 + r() * 40, th = 8 + r() * 26, ph = r() * 9; c.fillStyle = "rgba(" + (r() < .5 ? "92,70,48" : "40,34,28") + "," + (.1 + r() * .12).toFixed(2) + ")"; c.beginPath(); c.moveTo(0, y); for (let x = 0; x <= DW + 30; x += 30) c.lineTo(x, y + Math.sin(x * .006 + ph) * 8 + Math.sin(x * .021 + ph) * 3); for (let x = DW + 30; x >= 0; x -= 30) c.lineTo(x, y + th + Math.sin(x * .006 + ph + .5) * 8); c.fill(); }
-  c.strokeStyle = "rgba(10,8,6,.8)";
-  for (let i = 0; i < 40; i++) { let x = r() * DW, y = 0; c.lineWidth = .6 + r() * 1.8; c.beginPath(); c.moveTo(x, y); const len = 30 + r() * 120; for (let s = 0; s < len; s += 10) { x += (r() - .5) * 12; y += 8 + r() * 4; c.lineTo(x, y); } c.stroke(); }
-  for (let i = 0; i < 900; i++) { const x = r() * DW, y = r() * 1000; c.fillStyle = r() < .5 ? "rgba(120,100,80,.12)" : "rgba(0,0,0,.25)"; c.fillRect(x, y, 1 + r() * 1.5, 1 + r() * 1.5); }
-  for (let i = 0; i < 140; i++) {
-   const x = r() * DW, y = 20 + r() * 960, rx = 3 + r() * r() * 22, ry = rx * (.5 + r() * .4), a = (r() - .5) * .8;
-   c.fillStyle = "#211c16"; c.beginPath(); c.ellipse(x, y, rx, ry, a, 0, TAU); c.fill();
-   const hg = c.createRadialGradient(x - rx * .4, y - ry * .5, 0, x - rx * .4, y - ry * .5, rx); hg.addColorStop(0, "rgba(200,170,130,.07)"); hg.addColorStop(1, "rgba(200,170,130,0)");
-   c.fillStyle = hg; c.fill();
-   c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(x + rx * .15, y + ry * .55, rx * .9, ry * .35, a, 0, PI); c.fill();
-  }
- }
-
  const gc = document.createElement("canvas"); gc.width = gc.height = 160;
  { const c = gc.getContext("2d"), im = c.createImageData(160, 160), r = rng(61); for (let i = 0; i < im.data.length; i += 4) { const v = r() * 255 | 0; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 14; } c.putImageData(im, 0, 0); }
  GRAIN = ctx.createPattern(gc, "repeat");
- L = {sky, farL, midL, nearL, earth};
+ L = {sky, farL, midL, nearL, stuff: [], wall: null, tun: null};
 }
 
-// galleria
-const PROF = (() => { const p = [[-1, .8], [-1, .32], [-1, -.2]]; for (let i = 1; i < 6; i++) { const a = PI + i * PI / 6; p.push([Math.cos(a), -.2 + Math.sin(a)]); } p.push([1, -.2], [1, .32], [1, .8]); return p; })();
-const KIND = [0, 1, 2, 2, 2, 2, 2, 2, 1, 0];
-const COL = [[96, 102, 88], [74, 68, 60], [54, 51, 46]];
-function tunnel(c, W, H, t){
- const U = Math.max(W, H) * .3, vx = W / 2, vy = H * .42;
- c.fillStyle = "#0a0908"; c.fillRect(0, 0, W, H);
- const Z0 = .42, N = 22, SP = .72, ph = ((t % 1) + 1) % 1, base = Math.floor(t);
- const P = (x, y, z) => [vx + x * U / z, vy + y * U / z];
- const fog = z => Math.pow(Math.max(0, 1 - (z - Z0) / (N * SP)), 1.5);
- const quad = (a, b, c2, d) => { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(c2[0], c2[1]); c.lineTo(d[0], d[1]); c.closePath(); c.fill(); };
- for (let i = N; i >= 0; i--) {
-  const zb = Z0 + (i - ph) * SP, za = zb + SP, zm = (za + zb) / 2, id = i + base;
-  if (zb <= .2) continue;
-  const lit = (id % 2 === 0 ? 1 : .62) * fog(zm);
-  if (lit < .01) continue;
-  c.fillStyle = rgb([46, 42, 37], lit * 1.1); quad(P(-1, .8, za), P(1, .8, za), P(1, .8, zb), P(-1, .8, zb));
-  if (id % 3 === 1) { const [cx, cy] = P(.2, .8, zm); c.save(); c.translate(cx, cy); c.scale(1, .18); c.fillStyle = "rgba(255,226,180," + (.07 * lit).toFixed(3) + ")"; c.beginPath(); c.arc(0, 0, .35 * U / zm, 0, TAU); c.fill(); c.restore(); }
-  c.fillStyle = rgb([40, 33, 27], lit);
-  for (const zz of [za - .02, zm - .02]) quad(P(-.46, .8, zz), P(.46, .8, zz), P(.46, .8, zz - .08), P(-.46, .8, zz - .08));
-  for (let k = 0; k < 10; k++) {
-   const a = PROF[k], b = PROF[k + 1], side = k < 5 ? .9 : 1;
-   c.fillStyle = rgb(COL[KIND[k]], lit * side * (KIND[k] === 2 ? .9 : 1));
-   quad(P(a[0], a[1], za), P(b[0], b[1], za), P(b[0], b[1], zb), P(a[0], a[1], zb));
-  }
-  c.strokeStyle = "rgba(0,0,0," + (.35 * Math.min(1, lit * 1.5)).toFixed(3) + ")"; c.lineWidth = 1;
-  c.beginPath();
-  for (const sx of [-1, 1]) for (const y of [.44, .56, .68]) { const p1 = P(sx, y, za), p2 = P(sx, y, zb); c.moveTo(p1[0], p1[1]); c.lineTo(p2[0], p2[1]); }
-  for (const sx of [-1, 1]) { const p1 = P(sx, .8, zm), p2 = P(sx, .32, zm); c.moveTo(p1[0], p1[1]); c.lineTo(p2[0], p2[1]); }
-  c.stroke();
-  c.strokeStyle = rgb([30, 52, 44], lit); c.lineWidth = Math.max(1, .035 * U / zm);
-  c.beginPath(); for (const sx of [-1, 1]) { const p1 = P(sx, .3, za), p2 = P(sx, .3, zb); c.moveTo(p1[0], p1[1]); c.lineTo(p2[0], p2[1]); } c.stroke();
-  c.strokeStyle = "rgba(8,7,6," + Math.min(1, lit * 1.6).toFixed(3) + ")"; c.lineWidth = Math.max(.8, .012 * U / zm);
-  c.beginPath(); { const p1 = P(.96, -.02, za), p2 = P(.96, -.02, zb), m = P(.96, .06, zm); c.moveTo(p1[0], p1[1]); c.quadraticCurveTo(m[0], m[1], p2[0], p2[1]); const q1 = P(.96, .04, za), q2 = P(.96, .04, zb), n = P(.96, .13, zm); c.moveTo(q1[0], q1[1]); c.quadraticCurveTo(n[0], n[1], q2[0], q2[1]); } c.stroke();
-  const s = U / zb, rl = fog(zb) * (id % 2 === 0 ? 1 : .7);
-  c.lineWidth = Math.max(1, .055 * s);
-  c.beginPath(); PROF.forEach(([x, y], j) => { const p = P(x, y, zb); j ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); });
-  c.strokeStyle = rgb([104, 97, 86], rl); c.stroke();
-  if (id % 5 === 0) { c.setLineDash([.14 * s, .14 * s]); c.strokeStyle = rgb([196, 150, 40], rl * .9); c.stroke(); c.setLineDash([]); }
+// sottosuolo: mattonelle di terra alte TILE, preparate la prima volta che servono.
+// La prima ha il terriccio con le radici, le altre girano a rotazione. Dentro ci sono
+// scheletri, casse, barili, armi, armature, una felpa, pezzi di basi e un tratto di caverna
+// con i funghi: disegni originali.
+const DOORS = [250, 1250], TILE = 900, TUNB = 470, PWB = 1520, TRW = 330, TRH = 96, BONE = "#cfc3a6", HOLE = "#16120d";
+function mk1(w, h){ const c = document.createElement("canvas"), d = Math.min(D, 1); c.width = Math.ceil(w * d); c.height = Math.ceil(h * d); const x = c.getContext("2d"); x.scale(d, d); return [c, x]; }
+// osso lungo: diafisi sottile e due capi per parte
+function bone(c, x1, y1, x2, y2, w){
+ const a = Math.atan2(y2 - y1, x2 - x1), nx = -Math.sin(a) * w * .55, ny = Math.cos(a) * w * .55;
+ c.lineCap = "round"; c.lineWidth = w * .72; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+ for (const [x, y] of [[x1, y1], [x2, y2]]) for (const k of [-1, 1]) { c.beginPath(); c.arc(x + nx * k, y + ny * k, w * .58, 0, TAU); c.fill(); }
+}
+const loose = (c, x, y, len, a, w) => bone(c, x - Math.cos(a) * len / 2, y - Math.sin(a) * len / 2, x + Math.cos(a) * len / 2, y + Math.sin(a) * len / 2, w);
+// teschio visto di fronte, sommità verso sinistra
+function skull(c, x, y, s, a, hole){
+ c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s);
+ c.beginPath(); c.ellipse(-2, 0, 15, 12.5, 0, 0, TAU); c.fill();
+ c.beginPath(); c.moveTo(6, -10); c.lineTo(21, -6.5); c.quadraticCurveTo(24, 0, 21, 6.5); c.lineTo(6, 10); c.closePath(); c.fill();
+ if (hole) {
+  c.fillStyle = hole;
+  for (const k of [-1, 1]) { c.beginPath(); c.ellipse(3.5, k * 5.6, 4.2, 3.8, k * .25, 0, TAU); c.fill(); }
+  c.beginPath(); c.moveTo(8, 0); c.lineTo(13, -2.2); c.lineTo(13, 2.2); c.closePath(); c.fill();
+  c.fillRect(16.2, -6, 1, 12);
+  for (let i = -2; i <= 2; i++) c.fillRect(14.6, i * 2.3 - .25, 4.2, .5);
  }
- c.fillStyle = "rgba(78,74,68,1)";
- for (const [x, y, r] of [[-.97, -.06, .028], [-.97, .02, .02], [.97, .2, .024]]) {
-  const zf = Z0 + N * SP, zn = .24, a = P(x, y - r, zf), b = P(x, y - r, zn), c2 = P(x, y + r, zn), d = P(x, y + r, zf);
-  const g = c.createLinearGradient(0, vy, 0, vy + (y > 0 ? 1 : -1) * H * .6); g.addColorStop(0, "rgba(20,18,16,1)"); g.addColorStop(1, "rgba(92,86,78,1)");
-  c.fillStyle = g; quad(a, b, c2, d);
+ c.restore();
+}
+// scheletro disteso visto dall'alto, lungo circa 265 unità: colonna a vertebre, gabbia toracica,
+// bacino, un braccio e una gamba piegati. Con half resta solo il busto.
+function skeleton(c, x, y, s, a, hole, half){
+ c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s); c.lineCap = "round";
+ for (let i = 0; i < 4; i++) c.fillRect(23 + i * 3.4, -2.4, 2.4, 4.8);
+ for (let i = 0; i < 16; i++) c.fillRect(38 + i * 5.2, -3.4, 3.7, 6.8);
+ c.lineWidth = 2.4; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(37, k * 3); c.quadraticCurveTo(40, k * 16, 43, k * 27); c.stroke(); }
+ c.lineWidth = 1.9;
+ [18, 23, 27, 29, 30, 30, 29, 26, 22, 17].forEach((w, i) => { const px = 42 + i * 6.3; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(px, k * 3.4); c.quadraticCurveTo(px - 1, k * w * 1.25, px + 8, k * w * .42); c.stroke(); } });
+ for (const k of [-1, 1]) { c.beginPath(); c.ellipse(127, k * 10.5, 9.5, 9, k * .5, 0, TAU); c.fill(); }
+ c.beginPath(); c.moveTo(119, -6); c.lineTo(136, 0); c.lineTo(119, 6); c.closePath(); c.fill();
+ if (hole) { const f = c.fillStyle; c.fillStyle = hole; for (const k of [-1, 1]) { c.beginPath(); c.ellipse(131, k * 8.5, 3.6, 3.2, 0, 0, TAU); c.fill(); } c.fillStyle = f; }
+ bone(c, 44, 28, 88, 33, 4.4); bone(c, 92, 33, 128, 30, 2.6); bone(c, 92, 36, 128, 34, 2.2);
+ c.lineWidth = 1.5; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(131, 31 + i * 1.2); c.lineTo(141 + (i % 2) * 2, 27 + i * 3.2); c.stroke(); }
+ bone(c, 44, -28, 86, -34, 4.4); bone(c, 90, -33, 118, -17, 2.6); bone(c, 90, -30, 117, -14, 2.2);
+ c.lineWidth = 1.5; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(120, -14); c.lineTo(129, -15 + i * 2.6); c.stroke(); }
+ if (!half) {
+  bone(c, 136, 12, 190, 10, 5.4); bone(c, 196, 9, 246, 7, 4.2); bone(c, 196, 13, 246, 11.5, 2.2);
+  c.beginPath(); c.arc(193, 9.5, 2.6, 0, TAU); c.fill();
+  c.lineWidth = 1.7; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(249, 8); c.lineTo(262, 2 + i * 3.4); c.stroke(); }
+  bone(c, 136, -12, 184, -27, 5.4); bone(c, 189, -27, 236, -13, 4.2); bone(c, 190, -31, 237, -17.5, 2.2);
+  c.beginPath(); c.arc(187, -28, 2.6, 0, TAU); c.fill();
+  c.lineWidth = 1.7; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(240, -13); c.lineTo(252, -18 + i * 3.4); c.stroke(); }
  }
- for (const x of [-.27, .27]) {
-  const zf = Z0 + N * SP, zn = .24;
-  const g = c.createLinearGradient(vx, vy, vx, H); g.addColorStop(0, "rgba(40,38,35,1)"); g.addColorStop(1, "rgba(150,145,135,1)");
-  c.fillStyle = g; quad(P(x - .018, .78, zf), P(x + .018, .78, zf), P(x + .018, .78, zn), P(x - .018, .78, zn));
+ skull(c, 0, 0, 1, 0, hole);
+ c.restore();
+}
+// ossa: prima l'ombra, poi il colore
+function inked(c, fn){
+ c.save(); c.translate(2, 3); c.fillStyle = c.strokeStyle = "rgba(0,0,0,.45)"; fn(null); c.restore();
+ c.fillStyle = c.strokeStyle = BONE; fn(HOLE);
+}
+// terra che copre in parte ciò che è sepolto
+function dirt(c, r, x, y, w, h, n){ c.fillStyle = "rgba(26,21,15,.82)"; for (let i = 0; i < n; i++) { c.beginPath(); c.ellipse(x + (r() - .5) * w, y + (r() - .5) * h, 1.5 + r() * 5, 1 + r() * 2.5, r() * 3, 0, TAU); c.fill(); } }
+function rock(c, x, y, rx, ry, a){
+ c.fillStyle = "#241e17"; c.beginPath(); c.ellipse(x, y, rx, ry, a, 0, TAU); c.fill();
+ const g = c.createRadialGradient(x - rx * .4, y - ry * .5, 0, x - rx * .4, y - ry * .5, rx); g.addColorStop(0, "rgba(200,170,130,.09)"); g.addColorStop(1, "rgba(200,170,130,0)");
+ c.fillStyle = g; c.fill();
+ c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(x + rx * .15, y + ry * .55, rx * .9, ry * .35, a, 0, PI); c.fill();
+}
+function mud(c, x, y, w, h){
+ c.save(); c.translate(x, y); c.scale(1, h / w);
+ const g = c.createRadialGradient(0, 0, 0, 0, 0, w); g.addColorStop(0, "rgba(9,7,5,.85)"); g.addColorStop(.7, "rgba(12,9,6,.6)"); g.addColorStop(1, "rgba(12,9,6,0)");
+ c.fillStyle = g; c.beginPath(); c.arc(0, 0, w, 0, TAU); c.fill(); c.restore();
+ c.strokeStyle = "rgba(170,140,100,.1)"; c.lineWidth = 1.2; c.beginPath(); c.ellipse(x, y - h * .25, w * .55, h * .25, 0, PI * 1.1, PI * 1.9); c.stroke();
+}
+function barrel(c, x, y, s, a, blue){
+ c.save(); c.translate(x, y); c.rotate(a);
+ const g = c.createLinearGradient(-17 * s, 0, 17 * s, 0);
+ if (blue) { g.addColorStop(0, "#1f3340"); g.addColorStop(.35, "#3d6276"); g.addColorStop(1, "#182832"); }
+ else { g.addColorStop(0, "#3b2619"); g.addColorStop(.35, "#7a4a2c"); g.addColorStop(1, "#2c1c13"); }
+ c.fillStyle = g; c.fillRect(-17 * s, -24 * s, 34 * s, 48 * s);
+ c.fillStyle = "rgba(0,0,0,.35)"; for (const yy of [-24, -9, 7, 21]) c.fillRect(-17 * s, yy * s, 34 * s, 3 * s);
+ c.restore();
+}
+function crate(c, x, y, s, a){
+ c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s);
+ c.fillStyle = "#5a3f27"; c.fillRect(-32, -22, 64, 44);
+ c.fillStyle = "rgba(0,0,0,.28)"; for (let i = 1; i < 4; i++) c.fillRect(-32, -22.5 + i * 11, 64, 1);
+ c.strokeStyle = "#33241a"; c.lineWidth = 5; c.strokeRect(-29.5, -19.5, 59, 39);
+ c.lineWidth = 4; c.beginPath(); c.moveTo(-27, 17); c.lineTo(27, -17); c.stroke();
+ c.fillStyle = "#7d776c"; for (const [px, py] of [[-32, -22], [24, -22], [-32, 14], [24, 14]]) c.fillRect(px, py, 8, 8);
+ c.restore();
+}
+function rifle(c, x, y, s, a){
+ c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s);
+ c.fillStyle = "#7a5533";
+ c.beginPath(); c.moveTo(-60, -3); c.lineTo(-30, -5); c.lineTo(-30, 4); c.lineTo(-60, 11); c.closePath(); c.fill();
+ c.fillRect(8, -3, 26, 7);
+ c.beginPath(); c.moveTo(-24, 4); c.lineTo(-17, 4); c.lineTo(-21, 18); c.lineTo(-28, 17); c.closePath(); c.fill();
+ c.fillStyle = "#5c5d58";
+ c.fillRect(-30, -6, 40, 10); c.fillRect(34, -2, 34, 3.2); c.fillRect(34, -6.5, 20, 2.4); c.fillRect(62, -8, 2.4, 7); c.fillRect(-8, -8.5, 6, 3);
+ c.beginPath(); c.moveTo(-6, 4); c.lineTo(5, 4); c.quadraticCurveTo(12, 16, 16, 26); c.lineTo(6, 28); c.quadraticCurveTo(2, 16, -6, 10); c.closePath(); c.fill();
+ c.restore();
+}
+// maschera di lamiera: piastra saldata con due feritoie per gli occhi
+function faceMask(c, x, y, s, a){
+ c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s);
+ c.fillStyle = "#2a2019"; c.fillRect(-30, -12, 60, 6);
+ const g = c.createLinearGradient(-22, 0, 22, 0); g.addColorStop(0, "#5d4a3b"); g.addColorStop(.45, "#8c7662"); g.addColorStop(1, "#4b3b30");
+ c.fillStyle = g; c.beginPath(); c.moveTo(-20, -27); c.lineTo(20, -27); c.quadraticCurveTo(25, -4, 18, 14); c.lineTo(8, 29); c.lineTo(-8, 29); c.lineTo(-18, 14); c.quadraticCurveTo(-25, -4, -20, -27); c.closePath(); c.fill();
+ c.save(); c.clip();
+ c.fillStyle = "rgba(150,74,36,.4)"; c.beginPath(); c.ellipse(-12, 14, 10, 7, .5, 0, TAU); c.fill(); c.beginPath(); c.ellipse(14, -20, 9, 5, -.3, 0, TAU); c.fill();
+ c.fillStyle = "rgba(255,240,215,.14)"; c.fillRect(-1, -27, 2, 56);
+ c.fillStyle = "rgba(0,0,0,.25)"; c.fillRect(-22, 2, 44, 1.5);
+ c.restore();
+ c.fillStyle = "#14110d"; c.fillRect(-15, -13, 11, 5); c.fillRect(4, -13, 11, 5);
+ for (let i = 0; i < 3; i++) for (const k of [-1, 1]) c.fillRect(k * 6 - 1, 9 + i * 5, 2, 3);
+ c.fillStyle = "#b5a590"; for (const [px, py] of [[-16, -23], [16, -23], [-14, 12], [14, 12]]) { c.beginPath(); c.arc(px, py, 1.4, 0, TAU); c.fill(); }
+ c.restore();
+}
+// piastra da petto: lamiera con le cinghie per le spalle
+function chestPlate(c, x, y, s, a){
+ c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s);
+ c.fillStyle = "#2a2019"; c.fillRect(-21, -42, 8, 24); c.fillRect(13, -42, 8, 24);
+ const g = c.createLinearGradient(-32, 0, 32, 0); g.addColorStop(0, "#54463a"); g.addColorStop(.4, "#85725f"); g.addColorStop(1, "#45382e");
+ c.fillStyle = g; c.beginPath(); c.moveTo(-28, -22); c.lineTo(-12, -22); c.quadraticCurveTo(0, -11, 12, -22); c.lineTo(28, -22); c.lineTo(32, 6); c.lineTo(24, 34); c.lineTo(-24, 34); c.lineTo(-32, 6); c.closePath(); c.fill();
+ c.save(); c.clip();
+ c.fillStyle = "rgba(150,74,36,.38)"; c.beginPath(); c.ellipse(16, 22, 14, 8, -.4, 0, TAU); c.fill(); c.beginPath(); c.ellipse(-22, -10, 9, 6, .6, 0, TAU); c.fill();
+ c.fillStyle = "rgba(0,0,0,.28)"; c.fillRect(-34, 5, 68, 2); c.fillRect(-1, 7, 2, 28);
+ c.fillStyle = "rgba(255,240,215,.1)"; c.fillRect(-34, 7, 68, 1);
+ c.restore();
+ c.fillStyle = "#b5a590"; for (const [px, py] of [[-24, -17], [24, -17], [-27, 1], [27, 1], [-20, 29], [20, 29]]) { c.beginPath(); c.arc(px, py, 1.5, 0, TAU); c.fill(); }
+ c.restore();
+}
+// felpa col cappuccio stesa a terra
+function hoodie(c, x, y, s, a){
+ c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s);
+ const body = "#3e4a52", dark = "#2b343a", deep = "#1f262b";
+ c.fillStyle = dark; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(k * 22, -26); c.lineTo(k * 54, 12); c.lineTo(k * 43, 21); c.lineTo(k * 21, -2); c.closePath(); c.fill(); }
+ c.fillStyle = deep; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(k * 54, 12); c.lineTo(k * 43, 21); c.lineTo(k * 46, 24); c.lineTo(k * 57, 15); c.closePath(); c.fill(); }
+ c.fillStyle = body; c.beginPath(); c.moveTo(-26, -26); c.lineTo(26, -26); c.lineTo(24, 32); c.lineTo(-24, 32); c.closePath(); c.fill();
+ c.fillStyle = deep; c.fillRect(-24, 32, 48, 5);
+ c.fillStyle = dark; c.beginPath(); c.moveTo(-13, 12); c.lineTo(13, 12); c.lineTo(18, 28); c.lineTo(-18, 28); c.closePath(); c.fill();
+ c.fillStyle = body; c.beginPath(); c.ellipse(0, -30, 18, 14, 0, 0, TAU); c.fill();
+ c.fillStyle = "#171c20"; c.beginPath(); c.ellipse(0, -27, 10.5, 8.5, 0, 0, TAU); c.fill();
+ c.strokeStyle = "#b9b5a6"; c.lineWidth = 1.2; c.lineCap = "round"; c.beginPath(); c.moveTo(-5, -19); c.lineTo(-6, -3); c.moveTo(5, -19); c.lineTo(6.5, -6); c.stroke();
+ c.strokeStyle = "rgba(0,0,0,.25)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-10, -8); c.quadraticCurveTo(-2, 4, -14, 10); c.moveTo(12, -10); c.quadraticCurveTo(6, 2, 14, 8); c.stroke();
+ c.restore();
+}
+// fungo di caverna: l'alone va sul livello della luce (g), che il buio non copre
+function shroom(c, g, x, y, s){
+ c.fillStyle = "#b7b29a"; c.fillRect(x - 1.3 * s, y - 9 * s, 2.6 * s, 9 * s);
+ c.fillStyle = "#d3e2bd"; c.beginPath(); c.ellipse(x, y - 9 * s, 6.5 * s, 4.6 * s, 0, PI, TAU); c.fill();
+ const hl = g.createRadialGradient(x, y - 9 * s, 0, x, y - 9 * s, 36 * s); hl.addColorStop(0, "rgba(156,224,166,.34)"); hl.addColorStop(.35, "rgba(156,224,166,.12)"); hl.addColorStop(1, "rgba(156,224,166,0)");
+ g.fillStyle = hl; g.fillRect(x - 36 * s, y - 45 * s, 72 * s, 72 * s);
+ g.fillStyle = "rgba(205,240,205,.5)"; g.beginPath(); g.ellipse(x, y - 9 * s, 6.5 * s, 4.6 * s, 0, PI, TAU); g.fill();
+}
+// tratto di caverna: una cavità che attraversa la mattonella, con stalattiti e funghi sul fondo.
+// Sul livello della luce (g) vanno un chiarore verde tenue e il bordo, così si legge anche nel buio.
+function cave(c, g, r, k, y0){
+ const top = x => y0 - 105 * k + Math.sin(x * .008 + 1) * 24 * k + Math.sin(x * .031) * 9 * k;
+ const bot = x => y0 + 105 * k + Math.sin(x * .006 + 2) * 20 * k + Math.sin(x * .027 + 4) * 8 * k;
+ const path = q => { q.beginPath(); q.moveTo(0, top(0)); for (let x = 0; x <= EW + 20; x += 20) q.lineTo(x, top(x)); for (let x = EW + 20; x >= 0; x -= 20) q.lineTo(x, bot(x)); q.closePath(); };
+ const edge = (q, f) => { q.beginPath(); for (let x = 0; x <= EW + 20; x += 20) q[x ? "lineTo" : "moveTo"](x, f(x)); q.stroke(); };
+ path(c); const bg = c.createLinearGradient(0, y0 - 130 * k, 0, y0 + 130 * k); bg.addColorStop(0, "#060504"); bg.addColorStop(1, "#110e0a");
+ c.fillStyle = bg; c.fill();
+ g.save(); path(g); g.clip();
+ const amb = g.createLinearGradient(0, y0 - 130 * k, 0, y0 + 130 * k); amb.addColorStop(0, "rgba(120,200,150,.02)"); amb.addColorStop(1, "rgba(120,200,150,.13)");
+ g.fillStyle = amb; g.fillRect(0, y0 - 150 * k, EW, 300 * k); g.restore();
+ const spike = (x, y, w, hh) => {
+  c.fillStyle = "#2b241c"; c.beginPath(); c.moveTo(x - w, y); c.lineTo(x + w, y); c.lineTo(x + w * .15, y + hh); c.closePath(); c.fill();
+  for (const q of [c, g]) { q.fillStyle = q === c ? "rgba(210,180,140,.1)" : "rgba(150,215,165,.1)"; q.beginPath(); q.moveTo(x - w, y); q.lineTo(x - w * .3, y); q.lineTo(x + w * .15, y + hh); q.closePath(); q.fill(); }
+ };
+ for (let i = 0, n = EW / 40 | 0; i < n; i++) { const x = r() * EW, w = (5 + r() * 9) * k, hh = (18 + r() * r() * 70) * k; if (r() < .6) spike(x, top(x) - 2, w, hh); else spike(x, bot(x) + 2, w, -hh * .6); }
+ c.strokeStyle = "rgba(210,180,140,.12)"; c.lineWidth = 1.5; edge(c, bot);
+ g.strokeStyle = "rgba(150,215,165,.2)"; g.lineWidth = 1.5; edge(g, bot); g.strokeStyle = "rgba(150,215,165,.09)"; edge(g, top);
+ for (const f of [.03, .08, .2, .3, .42, .5, .62, .72, .84, .9, .96]) { const n = 3 + (r() * 4 | 0); for (let i = 0; i < n; i++) { const x = f * EW + (i - n / 2) * 15 * k + r() * 6; shroom(c, g, x, bot(x) + 1, (.8 + r() * 1.1) * k); } }
+}
+// imbocco di una galleria di miniera che sbuca dal bordo sinistro: puntelli di legno, lanterna, binario e minerale
+// nella parete. Sul livello della luce (g) va il chiarore della lanterna, così si vede anche nel buio.
+function mine(c, g, r, k, y0){
+ const P = q => { q.beginPath(); q.moveTo(0, y0 - 96 * k); q.quadraticCurveTo(120 * k, y0 - 112 * k, 190 * k, y0 - 66 * k); q.quadraticCurveTo(246 * k, y0 - 10 * k, 214 * k, y0 + 52 * k); q.quadraticCurveTo(196 * k, y0 + 84 * k, 120 * k, y0 + 78 * k); q.lineTo(0, y0 + 84 * k); q.closePath(); };
+ const lx = 104 * k, ly = y0 - 54 * k, fy = y0 + 66 * k;
+ P(c); const bg = c.createLinearGradient(0, 0, 230 * k, 0); bg.addColorStop(0, "#050403"); bg.addColorStop(1, "#15110c"); c.fillStyle = bg; c.fill();
+ c.save(); c.clip();
+ [[170, -28, 0], [198, 20, 1], [128, 36, 0]].forEach(([ox, oy, kind]) => {
+  const x = ox * k, y = y0 + oy * k;
+  c.fillStyle = kind ? "#55443a" : "#5e5433"; c.beginPath(); c.moveTo(x - 16 * k, y + 9 * k); c.lineTo(x - 12 * k, y - 6 * k); c.lineTo(x - 2 * k, y - 13 * k); c.lineTo(x + 10 * k, y - 10 * k); c.lineTo(x + 16 * k, y + 2 * k); c.lineTo(x + 12 * k, y + 10 * k); c.closePath(); c.fill();
+  for (let i = 0; i < 7; i++) { const px = x + (r() - .5) * 24 * k, py = y + (r() - .5) * 16 * k, d = (1 + r() * 1.6) * k; for (const q of [c, g]) { q.fillStyle = q === c ? (kind ? "#e0a56c" : "#ecd65c") : (kind ? "rgba(224,165,108,.45)" : "rgba(236,214,92,.45)"); q.beginPath(); q.moveTo(px, py - d); q.lineTo(px + d, py); q.lineTo(px, py + d); q.lineTo(px - d, py); q.closePath(); q.fill(); } }
+ });
+ // pavimento, traversine e binario
+ c.fillStyle = "#1d1812"; c.fillRect(0, fy, 240 * k, 34 * k);
+ c.fillStyle = "#3a2817"; for (let x = 6 * k; x < 190 * k; x += 22 * k) c.fillRect(x, fy - k, 10 * k, 4 * k);
+ c.fillStyle = "#6b665c"; c.fillRect(0, fy - 3 * k, 196 * k, 2 * k);
+ // puntelli, traversa e saette di legno
+ for (const px of [52, 148]) { c.fillStyle = "#5a3f27"; c.fillRect(px * k, y0 - 74 * k, 9 * k, 140 * k); c.fillStyle = "rgba(0,0,0,.3)"; c.fillRect((px + 6) * k, y0 - 74 * k, 3 * k, 140 * k); }
+ c.fillStyle = "#4a3320"; c.fillRect(38 * k, y0 - 82 * k, 134 * k, 10 * k); c.fillStyle = "rgba(255,240,210,.08)"; c.fillRect(38 * k, y0 - 82 * k, 134 * k, 1.5 * k);
+ c.strokeStyle = "#4a3320"; c.lineWidth = 5 * k; c.lineCap = "butt"; c.beginPath(); c.moveTo(60 * k, y0 - 48 * k); c.lineTo(82 * k, y0 - 73 * k); c.moveTo(150 * k, y0 - 48 * k); c.lineTo(128 * k, y0 - 73 * k); c.stroke();
+ // lanterna appesa alla traversa
+ c.strokeStyle = "#191815"; c.lineWidth = 1.2 * k; c.beginPath(); c.moveTo(lx, y0 - 72 * k); c.lineTo(lx, ly - 6 * k); c.stroke();
+ c.fillStyle = "#2a2620"; c.fillRect(lx - 4 * k, ly - 7 * k, 8 * k, 3 * k); c.fillRect(lx - 4 * k, ly + 6 * k, 8 * k, 2.5 * k);
+ c.fillStyle = "#ffd9a0"; c.fillRect(lx - 3 * k, ly - 4 * k, 6 * k, 10 * k);
+ c.restore();
+ g.save(); P(g); g.clip();
+ const lg = g.createRadialGradient(lx, ly, 0, lx, ly, 150 * k); lg.addColorStop(0, "rgba(255,196,120,.42)"); lg.addColorStop(.4, "rgba(255,180,100,.14)"); lg.addColorStop(1, "rgba(255,180,100,0)");
+ g.fillStyle = lg; g.fillRect(0, y0 - 120 * k, 260 * k, 220 * k);
+ g.fillStyle = "rgba(255,225,170,.8)"; g.fillRect(lx - 3 * k, ly - 4 * k, 6 * k, 10 * k);
+ g.restore();
+ g.strokeStyle = "rgba(255,190,120,.16)"; g.lineWidth = 1.5; P(g); g.stroke();
+}
+// porta in lamiera con serratura a codice
+function metalDoor(c, x, y, s, a){
+ c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s);
+ const g = c.createLinearGradient(-24, 0, 24, 0); g.addColorStop(0, "#5a4636"); g.addColorStop(.5, "#75604c"); g.addColorStop(1, "#4a3a2e");
+ c.fillStyle = g; c.fillRect(-24, -44, 48, 88);
+ c.fillStyle = "rgba(0,0,0,.22)"; for (let i = -20; i < 24; i += 6) c.fillRect(i, -44, 2, 88);
+ c.strokeStyle = "#2f251d"; c.lineWidth = 3; c.strokeRect(-22.5, -42.5, 45, 85);
+ c.fillStyle = "#2a2a28"; c.fillRect(8, -6, 11, 15);
+ c.fillStyle = "#93b04a"; c.fillRect(11.5, -3.5, 4, 2.5);
+ c.fillStyle = "#77736a"; for (let i = 0; i < 6; i++) c.fillRect(10.5 + (i % 3) * 2.6, 1 + (i / 3 | 0) * 3, 1.6, 1.6);
+ c.restore();
+}
+// pezzo di muro in pietra di una base
+function stoneWall(c, x, y, s, a){
+ c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s);
+ c.fillStyle = "#514f48"; c.beginPath(); c.moveTo(-60, 30); c.lineTo(-60, -18); c.lineTo(-38, -30); c.lineTo(-10, -22); c.lineTo(8, -34); c.lineTo(34, -12); c.lineTo(60, -4); c.lineTo(60, 30); c.closePath(); c.fill();
+ c.clip(); c.strokeStyle = "rgba(0,0,0,.35)"; c.lineWidth = 1.4;
+ for (let row = 0; row < 6; row++) { const yy = -34 + row * 11; c.beginPath(); c.moveTo(-60, yy); c.lineTo(60, yy); for (let xx = -60 + (row % 2) * 11; xx < 60; xx += 22) { c.moveTo(xx, yy); c.lineTo(xx, yy + 11); } c.stroke(); }
+ c.restore();
+}
+// parete di assi di legno rotta
+function woodWall(c, x, y, s, a){
+ c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s);
+ [70, 84, 52, 78, 40, 66].forEach((h, i) => { c.fillStyle = i % 2 ? "#644729" : "#553b22"; c.fillRect(-42 + i * 14, 40 - h, 13, h); });
+ c.fillStyle = "#3a2817"; c.fillRect(-46, 22, 92, 7); c.fillRect(-46, -8, 64, 6);
+ c.restore();
+}
+function gear(c, x, y, s){
+ c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = "#77726a";
+ for (let i = 0; i < 8; i++) { c.rotate(TAU / 8); c.fillRect(-2.5, -13, 5, 6); }
+ c.beginPath(); c.arc(0, 0, 9.5, 0, TAU); c.fill(); c.fillStyle = "#1a150f"; c.beginPath(); c.arc(0, 0, 3.6, 0, TAU); c.fill();
+ c.restore();
+}
+// parete di terra sul fondo: una mattonella sola che si ripete
+function soilWall(){
+ const [cv2, c] = mk1(EW, TILE), r = rng(71);
+ c.fillStyle = "#1a150f"; c.fillRect(0, 0, EW, TILE);
+ for (let i = 0; i < 5; i++) {
+  const y = 90 + i * 160 + r() * 60, th = 10 + r() * 30, ph = r() * 9;
+  c.fillStyle = "rgba(" + (r() < .5 ? "104,76,50" : "44,36,28") + "," + (.1 + r() * .12).toFixed(2) + ")";
+  c.beginPath(); c.moveTo(0, y);
+  for (let x = 0; x <= EW + 30; x += 30) c.lineTo(x, y + Math.sin(x * .006 + ph) * 8 + Math.sin(x * .021 + ph) * 3);
+  for (let x = EW + 30; x >= 0; x -= 30) c.lineTo(x, y + th + Math.sin(x * .006 + ph + .5) * 8);
+  c.fill();
  }
+ for (let i = 0, n = EW * TILE / 1500 | 0; i < n; i++) { c.fillStyle = r() < .5 ? "rgba(130,106,82,.13)" : "rgba(0,0,0,.28)"; c.fillRect(r() * EW, r() * TILE, 1 + r() * 1.6, 1 + r() * 1.6); }
+ for (let i = 0, n = EW / 14 | 0; i < n; i++) { const rx = 3 + r() * r() * 20; rock(c, r() * EW, 40 + r() * (TILE - 80), rx, rx * (.5 + r() * .4), (r() - .5) * .8); }
+ return cv2;
+}
+// terriccio e radici, attaccati all'erba
+function rootStrip(){
+ const [cv2, c] = mk1(EW, 240), r = rng(73);
+ const g = c.createLinearGradient(0, 0, 0, 130); g.addColorStop(0, "#13120e"); g.addColorStop(1, "rgba(19,18,14,0)"); c.fillStyle = g; c.fillRect(0, 0, EW, 130);
+ c.strokeStyle = "rgba(9,7,5,.9)";
+ for (let i = 0, n = EW / 22 | 0; i < n; i++) { let x = r() * EW, y = 0; c.lineWidth = .6 + r() * 2; c.beginPath(); c.moveTo(x, y); const len = 40 + r() * 180; for (let s = 0; s < len; s += 10) { x += (r() - .5) * 12; y += 8 + r() * 4; c.lineTo(x, y); } c.stroke(); }
+ return cv2;
+}
+// oggetti sepolti, su fondo trasparente. Torna la mattonella e, se serve, il livello della luce.
+function stuffTile(v){
+ const [cv2, c] = mk1(EW, TILE), r = rng(71 + v * 13), k = Math.max(.6, Math.min(1.15, EW / 1100)), X = f => f * EW;
+ let glow = null;
+ if (v === 0 || v === 2) { const [gc, gx] = mk1(EW, TILE); glow = gc; mine(c, gx, r, k, v ? 500 : 640); }
+ if (v === 0) {
+  faceMask(c, X(.055), 330, 1.05 * k, .5); dirt(c, r, X(.055) + 14 * k, 350, 60 * k, 24 * k, 5);
+  chestPlate(c, X(.95), 600, k, -.3); dirt(c, r, X(.95), 630, 70 * k, 20 * k, 6);
+  mud(c, X(.74), 474, 150 * k, 34 * k);
+  inked(c, h => { skull(c, X(.74), 456, 1.25 * k, 1.9, h); loose(c, X(.74) + 54 * k, 476, 46 * k, -.3, 4.5 * k); loose(c, X(.34), 640, 42 * k, .6, 4 * k); loose(c, X(.9), 780, 36 * k, -1, 3.6 * k); });
+  dirt(c, r, X(.74) + 20 * k, 470, 130 * k, 50 * k, 14);
+ } else if (v === 1) {
+  mud(c, X(.5), 334, 220 * k, 52 * k);
+  inked(c, h => { skeleton(c, X(.5) - 130 * k, 330, k, .06, h); loose(c, X(.12), 620, 46 * k, .4, 4.4 * k); loose(c, X(.16), 654, 38 * k, -.7, 4 * k); });
+  rifle(c, X(.5) - 20 * k, 404, .95 * k, -.08);
+  dirt(c, r, X(.5), 345, 300 * k, 120 * k, 34);
+  crate(c, X(.945), 650, .95 * k, .16); hoodie(c, X(.06), 480, 1.05 * k, .35); dirt(c, r, X(.06), 520, 80 * k, 22 * k, 6); gear(c, X(.62), 770, k);
+ } else if (v === 2) {
+  rock(c, X(.24), 280, 70 * k, 44 * k, .2); rock(c, X(.31), 332, 46 * k, 30 * k, -.3); rock(c, X(.85), 620, 60 * k, 40 * k, -.15);
+  barrel(c, X(.6), 520, 1.1 * k, 1.2); barrel(c, X(.6) + 58 * k, 548, 1.05 * k, .15, 1);
+  metalDoor(c, X(.94), 330, .95 * k, .22); woodWall(c, X(.07), 720, .9 * k, -.1);
+  inked(c, h => { loose(c, X(.42), 262, 50 * k, .5, 4.4 * k); loose(c, X(.42) + 34 * k, 250, 40 * k, -.9, 4 * k); skull(c, X(.42) - 32 * k, 238, 1.1 * k, 2.2, h); loose(c, X(.7), 780, 40 * k, .2, 4 * k); });
+  dirt(c, r, X(.42), 250, 110 * k, 50 * k, 12); dirt(c, r, X(.6) + 30 * k, 560, 120 * k, 40 * k, 12);
+  chestPlate(c, X(.45), 730, k, .5); faceMask(c, X(.945), 770, k, -.35);
+ } else if (v === 3) {
+  // la caverna, con i funghi che fanno luce
+  const [gc, gx] = mk1(EW, TILE); glow = gc;
+  cave(c, gx, r, k, 400);
+  crate(c, X(.6), 150, .8 * k, -.2);
+  inked(c, h => loose(c, X(.8), 190, 44 * k, -.4, 4.2 * k));
+  mud(c, X(.34), 754, 170 * k, 44 * k);
+  inked(c, h => { skeleton(c, X(.34) + 70 * k, 746, k, PI - .1, h, 1); loose(c, X(.34) - 120 * k, 780, 50 * k, .5, 5 * k); loose(c, X(.34) - 150 * k, 730, 44 * k, -.4, 4.4 * k); });
+  dirt(c, r, X(.34) - 20 * k, 750, 260 * k, 90 * k, 26);
+  rifle(c, X(.93), 720, .9 * k, .4); hoodie(c, X(.06), 720, k, -.3);
+ } else {
+  // resti di una base: parete di legno, porta in lamiera, cassa, e chi la difendeva
+  woodWall(c, X(.28), 280, 1.1 * k, .06); metalDoor(c, X(.28) + 120 * k, 300, k, 1.42); stoneWall(c, X(.28) - 30 * k, 352, .9 * k, 0);
+  crate(c, X(.06), 500, .95 * k, -.12); rifle(c, X(.93), 240, .95 * k, .5); barrel(c, X(.95), 470, k, .1, 1);
+  mud(c, X(.56), 664, 220 * k, 50 * k);
+  inked(c, h => { skeleton(c, X(.56) + 130 * k, 660, k, PI + .08, h); loose(c, X(.14), 760, 40 * k, .3, 4 * k); });
+  dirt(c, r, X(.56), 660, 300 * k, 110 * k, 34);
+  faceMask(c, X(.945), 730, 1.05 * k, .3); gear(c, X(.4), 500, 1.1 * k);
+ }
+ return [cv2, glow];
+}
+// galleria della metro vista in sezione: un tratto lungo PWB che si ripete di fianco
+function tunnelLayer(){
+ const w = PWB, [cv2, c] = mk(w * ST, TUNB * ST), r = rng(91), Y0 = 114, SPAN = 380;
+ c.scale(ST, ST);
+ let g = c.createLinearGradient(0, 30, 0, 96); g.addColorStop(0, "rgba(10,9,7,0)"); g.addColorStop(1, "#0a0907");
+ c.fillStyle = g; c.fillRect(0, 30, w, 66);
+ c.fillStyle = "#0a0907"; c.fillRect(0, 96, w, TUNB - 96);
+ for (let i = 0; i < w / 60; i++) rock(c, 30 + r() * (w - 60), 386 + r() * 70, 6 + r() * 22, 4 + r() * 10, (r() - .5) * .6);
+ // soletta
+ c.fillStyle = "#34312b"; c.fillRect(0, 92, w, 22); c.fillStyle = "rgba(255,240,210,.08)"; c.fillRect(0, 92, w, 1); c.fillStyle = "rgba(0,0,0,.5)"; c.fillRect(0, 111, w, 3);
+ // parete di fondo: intonaco, piastrelle con la fascia verde, zoccolo
+ c.fillStyle = "#2f2e28"; c.fillRect(0, Y0, w, 82);
+ c.fillStyle = "#3d3f37"; c.fillRect(0, 196, w, 108);
+ c.fillStyle = "#274436"; c.fillRect(0, 232, w, 14);
+ c.fillStyle = "#211f1b"; c.fillRect(0, 304, w, 28);
+ c.fillStyle = "rgba(0,0,0,.22)"; for (let x = 0; x < w; x += 20) c.fillRect(x, 196, 1, 108); for (let y = 196; y < 304; y += 18) c.fillRect(0, y, w, 1);
+ for (let i = 0; i < w / 40; i++) { const x = r() * (w - 20), h = 30 + r() * 120; g = c.createLinearGradient(0, Y0, 0, Y0 + h); g.addColorStop(0, "rgba(0,0,0,.28)"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(x, Y0, 4 + r() * 14, h); }
+ // tubi e staffe
+ c.fillStyle = "#191815"; c.fillRect(0, 128, w, 6); c.fillRect(0, 140, w, 3); for (let x = 40; x < w; x += 95) c.fillRect(x, 124, 4, 22);
+ // porte di servizio con cartello a strisce, griglia di aerazione, quadro elettrico
+ for (const dx of DOORS) {
+  c.fillStyle = "#151411"; c.fillRect(dx - 3, 236, 54, 96); c.fillStyle = "#26251f"; c.fillRect(dx, 239, 48, 93); c.fillStyle = "#151411"; c.fillRect(dx + 38, 286, 4, 10);
+  for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? "#1a1814" : "#b98a2c"; c.fillRect(dx + 66 + i * 7, 262, 7, 10); }
+ }
+ c.fillStyle = "#171613"; c.fillRect(640, 150, 44, 28); c.fillStyle = "#3a3832"; for (let i = 0; i < 5; i++) c.fillRect(643, 154 + i * 5, 38, 2);
+ c.fillStyle = "#2b2a25"; c.fillRect(884, 250, 30, 40); c.fillStyle = "#151411"; c.fillRect(888, 254, 22, 14); c.fillStyle = "#d9a441"; c.fillRect(905, 276, 4, 4);
+ c.fillStyle = "#191815"; c.fillRect(897, 146, 3, 104);
+ // pilastri
+ for (let x = 0; x <= w; x += SPAN) { c.fillStyle = "#24231e"; c.fillRect(x - 14, Y0, 28, 218); c.fillStyle = "rgba(255,240,210,.06)"; c.fillRect(x - 14, Y0, 2, 218); c.fillStyle = "rgba(0,0,0,.35)"; c.fillRect(x + 14, Y0, 6, 218); }
+ // massicciata, traversine, rotaia
+ c.fillStyle = "#1c1a16"; c.fillRect(0, 330, w, 24);
+ for (let i = 0; i < w / 3; i++) { c.fillStyle = r() < .5 ? "rgba(150,140,120,.16)" : "rgba(0,0,0,.4)"; c.fillRect(r() * (w - 4), 332 + r() * 20, 2 + r() * 2, 1.5 + r() * 1.5); }
+ c.fillStyle = "#2a2019"; for (let x = 6; x < w; x += 30.4) c.fillRect(x, 326, 14, 6);
+ c.fillStyle = "#3d3a33"; c.fillRect(0, 320, w, 6); c.fillStyle = "#9a9383"; c.fillRect(0, 320, w, 1.5);
+ c.fillStyle = "#26241f"; c.fillRect(0, 354, w, 14); c.fillStyle = "rgba(255,240,210,.05)"; c.fillRect(0, 354, w, 1);
+ // neon al soffitto: le luci sui bordi si ripetono anche oltre, così il tratto combacia
  c.globalCompositeOperation = "lighter";
- for (let i = N; i >= 0; i--) {
-  const zb = Z0 + (i - ph) * SP, id = i + base; if (id % 2 || zb <= .3) continue;
-  const f = fog(zb + .2); if (f < .02) continue;
-  for (const sx of [-.5, .5]) {
-   const y = -.2 - Math.sqrt(1 - sx * sx) + .04, p1 = P(sx, y, zb + .08), p2 = P(sx, y, zb + .36), m = P(sx, y, zb + .22), rad = .6 * U / (zb + .22);
-   const g = c.createRadialGradient(m[0], m[1], 0, m[0], m[1], rad); g.addColorStop(0, "rgba(255,226,170," + (.3 * f).toFixed(3) + ")"); g.addColorStop(1, "rgba(255,226,170,0)");
-   c.fillStyle = g; c.fillRect(m[0] - rad, m[1] - rad, rad * 2, rad * 2);
-   c.strokeStyle = "rgba(255,246,220," + f.toFixed(3) + ")"; c.lineWidth = Math.max(1, .03 * U / (zb + .2)); c.lineCap = "round";
-   c.beginPath(); c.moveTo(p1[0], p1[1]); c.lineTo(p2[0], p2[1]); c.stroke();
-  }
-  const fl = P(0, .8, zb + .22), fr = .7 * U / (zb + .22);
-  c.save(); c.translate(fl[0], fl[1]); c.scale(1, .22); const g = c.createRadialGradient(0, 0, 0, 0, 0, fr); g.addColorStop(0, "rgba(255,210,150," + (.16 * f).toFixed(3) + ")"); g.addColorStop(1, "rgba(255,210,150,0)"); c.fillStyle = g; c.fillRect(-fr, -fr, fr * 2, fr * 2); c.restore();
+ c.save(); c.beginPath(); c.rect(0, Y0, w, 354 - Y0); c.clip();
+ for (let x = -SPAN / 2; x < w + SPAN; x += SPAN) {
+  g = c.createRadialGradient(x, 124, 0, x, 124, 230); g.addColorStop(0, "rgba(255,232,180,.6)"); g.addColorStop(.35, "rgba(255,220,160,.24)"); g.addColorStop(1, "rgba(255,220,160,0)");
+  c.fillStyle = g; c.fillRect(x - 230, Y0, 460, 240);
+  c.save(); c.translate(x, 342); c.scale(1, .16);
+  g = c.createRadialGradient(0, 0, 0, 0, 0, 170); g.addColorStop(0, "rgba(255,225,170,.28)"); g.addColorStop(1, "rgba(255,225,170,0)");
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, 170, 0, TAU); c.fill(); c.restore();
  }
- c.globalCompositeOperation = "source-over"; c.lineCap = "butt";
- const vg = c.createRadialGradient(vx, vy, Math.min(W, H) * .2, vx, vy, Math.max(W, H) * .8);
- vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.6)");
- c.fillStyle = vg; c.fillRect(0, 0, W, H);
+ c.restore();
+ c.globalCompositeOperation = "source-over";
+ for (let x = SPAN / 2; x < w; x += SPAN) { c.fillStyle = "#26241f"; c.fillRect(x - 38, 114, 76, 4); c.fillStyle = "#fff3d2"; c.fillRect(x - 32, 118, 64, 5); }
+ return cv2;
+}
+// trenino: carrello da lavoro con un vagone, muso a sinistra. Le ruote si disegnano a ogni frame.
+// kind cambia il carico: 0 casse e barili, 1 la cassa e i barili da spaccare, 2 una pila di casse.
+function trainLayer(kind){
+ const [cv2, c] = mk(TRW * ST, TRH * ST);
+ c.scale(ST, ST);
+ c.fillStyle = "#15140f"; c.fillRect(6, 62, 144, 12); c.fillRect(0, 64, 8, 6); c.fillRect(150, 67, 16, 3); c.fillRect(166, 62, 160, 12);
+ for (let i = 0; i < 4; i++) { c.fillStyle = i % 2 ? "#15140f" : "#b98a2c"; c.fillRect(8 + i * 6, 64, 6, 8); }
+ // cabina
+ c.fillStyle = "#6a4a2e"; c.fillRect(14, 16, 60, 46); c.fillStyle = "#4a3320"; c.fillRect(14, 42, 60, 20);
+ c.fillStyle = "#2a211a"; c.fillRect(10, 11, 68, 6);
+ c.fillStyle = "rgba(255,200,116,.92)"; c.fillRect(22, 22, 36, 15); c.fillStyle = "#2a211a"; c.fillRect(39, 22, 2, 15);
+ c.fillStyle = "rgba(0,0,0,.25)"; for (let i = 0; i < 4; i++) c.fillRect(18 + i * 14, 46, 2, 14);
+ // cofano del motore e scarico
+ c.fillStyle = "#57422f"; c.fillRect(76, 34, 66, 28); c.fillStyle = "rgba(0,0,0,.3)"; for (let i = 0; i < 6; i++) c.fillRect(84 + i * 8, 40, 3, 16);
+ c.fillStyle = "#2a211a"; c.fillRect(128, 20, 5, 14); c.fillRect(76, 32, 66, 3);
+ c.fillStyle = "#fff3d2"; c.beginPath(); c.arc(13, 48, 3.6, 0, TAU); c.fill();
+ // vagone: sponda, cassa, barili
+ c.fillStyle = "#2a2620"; c.fillRect(166, 50, 160, 3); for (let x = 166; x <= 322; x += 39) c.fillRect(x, 50, 4, 12);
+ if (kind === 1) { crate(c, 204, 44, .56, 0); barrel(c, 266, 42, .78, 0); barrel(c, 300, 44, .7, 0, 1); }
+ else if (kind === 2) { crate(c, 196, 44, .56, 0); crate(c, 234, 44, .56, 0); crate(c, 214, 20, .5, .04); crate(c, 290, 44, .56, 0); }
+ else { crate(c, 204, 44, .56, 0); crate(c, 204, 22, .42, .05); barrel(c, 252, 42, .78, 0); barrel(c, 280, 42, .78, 0, 1); barrel(c, 306, 44, .7, 0); }
+ return cv2;
+}
+// giocatore visto di fianco, disegno originale. x e y sono i piedi (o la seduta, con sit), dir il verso in cui guarda.
+// o.kit: 0 felpa, cartelli stradali ed elmo di latta, 1 nudo, 2 tuta antiradiazioni, 3 armatura d'ossa,
+// 4 armatura di legno ed elmo di latta, 5 camicia a quadri e berretto, 6 militare. o.crouch accovacciato (0..1). o.air salto (0..1), o.run fase della corsa,
+// o.down a terra carponi (0..1, con o.cr che muove le ginocchia), o.sit seduto.
+// o.hat: "bucket" mette il secchio blu in testa. o.aim ruota la mira. o.arm: "ak", "m249", "db" (doppietta), "xbow" (balestra), "pistol", "bow" (o.pull corda tesa, o.arrow freccia incoccata), "rock" (o.sw da 0 braccio alzato a 1 colpo).
+const PERCH = [[204, 13], [252, 23.5], [280, 23.5], [306, 27.5]], HOPS = [0, 1, 2, 3, 2, 1];
+// colori per modello: maniche davanti e dietro, gambe davanti e dietro, scarpe. Senza voce si usa la pelle.
+const KIT = [["#9c3b2a", "#7a2c20", "#34373b", "#2a2d30", "#3b2a1e"], null, ["#c9a52e", "#a8851f", "#cfa632", "#a8851f", "#2f2c22"], null,
+ ["#7a5a38", "#5f452b", "#34373b", "#2a2d30", "#3b2a1e"], ["#a8322a", "#7d251f", "#2b2d31", "#222427", "#3b2a1e"], ["#b39a6b", "#927c54", "#a89062", "#8a7650", "#3a3128"]];
+const SKIN = [["#b07a54", "#946443"], ["#cfa07c", "#b3855f"], ["#74503a", "#5e3f2d"]];
+function player(c, x, y, s, dir, o){
+ let air = o.air || 0;
+ const kit = o.kit || 0, dn = o.down || 0, sk = SKIN[o.skin || 0], m = (a, b, t) => a + (b - a) * t;
+ const K = KIT[kit], top = K ? K[0] : sk[0], topD = K ? K[1] : sk[1], legF = K ? K[2] : sk[0], legB = K ? K[3] : sk[1], shoe = K ? K[4] : null, glove = sk[0];
+ c.save(); c.translate(x, y); c.scale(dir * s, s); c.lineCap = "round"; c.lineJoin = "round";
+ // anca e, per ogni gamba, ginocchio e piede
+ let hx = 0, hy = -15, lean = 0, legs;
+ if (o.sit) { const w = (o.sw || 0) * 1.2; hy = -2; legs = [[6, -2, 6 - w, 6], [7, -2.6, 7.5 + w, 5.5]]; }
+ else if (o.run != null) {
+  lean = .16;
+  legs = [0, 1].map(i => { const p = o.run + i * PI, a = Math.sin(p) * .75, b = .35 + .6 * (.5 + .5 * Math.cos(p)), kx = Math.sin(a) * 7.5, ky = -15 + Math.cos(a) * 7.5; return [kx, ky, kx + Math.sin(a - b) * 7.5, ky + Math.cos(a - b) * 7.5]; });
+ } else {
+  const w = dn ? Math.sin(o.cr || 0) * 1.6 : 0, cr = o.crouch || 0;
+  hx = m(0, -2, dn); hy = m(-15, -8.5, dn) + 4.5 * cr; lean = dn * 1.25 + cr * .22; air += cr * .35;
+  legs = [[m(m(-1.6, -4, air), -2.5 - w, dn), m(m(-8, -9, air), -1.4, dn), m(m(-2.6, -8, air), -11, dn), m(m(-1.4, -3.5, air), -1.6, dn)],
+          [m(m(1.6, 4.5, air), 2.5 + w, dn), m(m(-8, -10.5, air), -1.4, dn), m(m(1.6, 1, air), -6.5, dn), m(m(-1.4, -4.5, air), -1.6, dn)]];
+ }
+ legs.forEach((g, i) => { c.strokeStyle = i ? legF : legB; c.lineWidth = 3.4; c.beginPath(); c.moveTo(hx, hy); c.lineTo(g[0], g[1]); c.lineTo(g[2], g[3]); c.stroke(); if (shoe) { c.fillStyle = shoe; c.fillRect(g[2] - 1.7, g[3] - 1.3, 5.2, 2.7); } if (kit === 2 && i) { c.fillStyle = "#2f4f7a"; c.beginPath(); c.arc(g[0], g[1], 1.9, 0, TAU); c.fill(); }
+  if (kit === 3) { c.strokeStyle = "#5a4030"; c.lineWidth = 4.2; c.beginPath(); c.moveTo((g[0] + g[2]) / 2, (g[1] + g[3]) / 2); c.lineTo(g[2], g[3] - 1.6); c.stroke(); } });
+ // busto, testa e braccia ruotano intorno all'anca
+ c.translate(hx, hy); c.rotate(lean); c.translate(0, 15);
+ const arm = (p, col, w) => { c.strokeStyle = col; c.lineWidth = w || 3; c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); };
+ const hand = (px, py, back) => { c.fillStyle = kit === 2 ? (back ? "#8fbde6" : "#1e1f21") : glove; c.beginPath(); c.arc(px, py, kit === 2 && !back ? 1.9 : 1.4, 0, TAU); c.fill(); };
+ const pull = o.pull || 0, a = o.arm, aim = o.aim || 0, long = a === "ak" || a === "m249" || a === "db";
+ const rot = on => { if (on) { c.save(); c.translate(0, -24); c.rotate(aim); c.translate(0, 24); } else c.restore(); };
+ if (long || a === "xbow") { rot(1); arm(long ? [1, -25.5, 5.5, -21.6, 9, -21.2] : [1, -25.5, 4.6, -21.8, 7.4, -21.2], topD); rot(0); }
+ else if (a === "bow") arm([-.8, -25.5, -3.5 - pull * 2.5, -23, 8 - pull * 7, -25], topD);
+ else if (dn) arm([-.5, -25.5, 6, -22.5], topD);
+ else arm([-.8, -25.5, -1.8, -20, -1, -15.5], topD);
+ if (kit === 0) {
+  // cartello appeso alla cintura, felpa col cappuccio abbassato, cartelli su schiena e petto
+  c.fillStyle = "#e4dccb"; c.fillRect(-1, -15.5, 5, 7); c.fillStyle = "#b5432f"; c.fillRect(-1, -15.5, 5, 1.8);
+  c.fillStyle = "rgba(0,0,0,.4)"; c.fillRect(0, -12.4, 3, .7); c.fillRect(0, -10.8, 3, .7);
+  c.fillStyle = "#9c3b2a"; c.fillRect(-4, -28, 8, 13.5);
+  c.fillStyle = "#7a2c20"; c.beginPath(); c.ellipse(-3.4, -27.4, 2.8, 2.5, 0, 0, TAU); c.fill(); c.fillRect(-4, -16, 8, 1.5);
+  c.fillStyle = "#2f6f52"; c.fillRect(-5.2, -25.5, 2.2, 8.5);
+  c.fillStyle = "#e4dccb"; c.fillRect(1.8, -26, 3.2, 9); c.fillStyle = "#b5432f"; c.fillRect(1.8, -23.6, 3.2, 1.5);
+  // testa, elmo di latta e maschera
+  c.fillStyle = sk[0]; c.beginPath(); c.arc(.5, -32, 3.6, 0, TAU); c.fill();
+  c.fillStyle = "#b5432f"; c.beginPath(); c.arc(.6, -33.2, 4.3, PI, TAU); c.lineTo(4.9, -31.6); c.lineTo(-3.7, -31.6); c.closePath(); c.fill();
+  c.fillRect(1.2, -31.8, 3.7, 4.6);
+  c.fillStyle = "#14110d"; c.fillRect(1.8, -32.5, 3.1, 1.3);
+  c.fillStyle = "rgba(255,240,215,.4)"; c.fillRect(-3.4, -34.6, 8, .9);
+ } else if (kit === 1) {
+  c.fillStyle = sk[0]; c.fillRect(-3.6, -28, 7.2, 12.5); c.fillStyle = sk[1]; c.fillRect(-3.6, -28, 2.2, 12.5);
+  c.fillStyle = "#6b6b66"; c.fillRect(-3.9, -18.4, 7.8, 5.2); c.fillStyle = "#8f8f88"; c.fillRect(-3.9, -18.4, 7.8, 1.2);
+  c.fillStyle = sk[0]; c.beginPath(); c.arc(.5, -32, 3.6, 0, TAU); c.fill();
+  c.fillStyle = "#2e241c"; c.beginPath(); c.arc(.2, -32.5, 3.9, PI * .9, PI * 1.85); c.closePath(); c.fill();
+  if (o.beard) { c.beginPath(); c.ellipse(2.2, -29.6, 2.2, 1.9, 0, 0, TAU); c.fill(); }
+  c.fillStyle = "#1a1512"; c.fillRect(2.7, -32.8, .9, .9);
+ } else if (kit === 2) {
+  // tuta antiradiazioni: gialla con la toppa blu e il nastro grigio, cappuccio rosso che scende
+  // sulle spalle, visiera scura, tubo e cintura neri, bombola sulla schiena
+  c.fillStyle = "#2a2c2d"; c.fillRect(-6.6, -26.5, 2.8, 9.5);
+  c.fillStyle = "#c9a52e"; c.fillRect(-4.2, -28, 8.4, 13.5);
+  c.fillStyle = "#a58622"; c.fillRect(-4.2, -28, 2, 10.6);
+  c.fillStyle = "#3f6ea8"; c.fillRect(.6, -24.6, 3.6, 5.2);
+  c.fillStyle = "#9a9a94"; c.fillRect(-1.6, -21.4, 3.4, 1.1); c.fillRect(1.6, -19.6, 1.1, 3.2); c.fillRect(-3.6, -24, 1.1, 2.6);
+  c.fillStyle = "#1c1c1c"; c.fillRect(-4.4, -17.6, 8.8, 1.7); c.fillRect(1.2, -16.4, 1, 3.4);
+  c.fillStyle = "#b23a2a"; c.beginPath(); c.moveTo(-5, -29.5); c.lineTo(5.2, -29.5); c.lineTo(5, -24.8); c.lineTo(3.4, -25.8); c.lineTo(2.2, -23.6); c.lineTo(.6, -25.4); c.lineTo(-1, -24); c.lineTo(-2.6, -25.6); c.lineTo(-4.8, -24.4); c.closePath(); c.fill();
+  c.beginPath(); c.arc(.3, -32.4, 4.6, 0, TAU); c.fill();
+  c.fillStyle = "#8f2c20"; c.beginPath(); c.arc(-1.2, -32.4, 3.2, PI * .6, PI * 1.4); c.fill();
+  c.fillStyle = "#14181b"; c.fillRect(.8, -35.4, 4.4, 5.2); c.fillStyle = "rgba(190,220,230,.4)"; c.fillRect(1.5, -34.8, 1, 3);
+  c.fillStyle = "#9a9a94"; c.fillRect(.2, -35.9, 2.2, 1);
+  c.strokeStyle = "#1c1c1c"; c.lineWidth = 1.1; c.beginPath(); c.moveTo(3.6, -30.2); c.quadraticCurveTo(6.4, -25, 2.4, -21.6); c.quadraticCurveTo(-.5, -19.6, -1.4, -17.6); c.stroke();
+ } else if (kit === 3) {
+  // armatura d'ossa: cappuccio blu, piastre d'osso su petto e spalle, gonnellino di cuoio, teschio di cervo con le corna
+  c.fillStyle = "#2c3350"; c.beginPath(); c.ellipse(-1.2, -31, 4.4, 5.6, 0, 0, TAU); c.fill();
+  c.fillStyle = sk[0]; c.fillRect(-3.6, -28, 7.2, 12.5);
+  c.fillStyle = "#cdbf9e"; c.fillRect(-4.8, -28.8, 9.6, 2.6); for (let i = 0; i < 4; i++) c.fillRect(-3.9 + (i % 2) * .5, -25.4 + i * 2.2, 7.6, 1.5);
+  c.fillStyle = "#5a4030"; c.beginPath(); c.moveTo(-4.2, -17.2); c.lineTo(4.2, -17.2); c.lineTo(4.8, -10.5); c.lineTo(1, -9); c.lineTo(-4.4, -11); c.closePath(); c.fill();
+  c.fillStyle = "#cdbf9e"; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-2.4 + i * 2.2, -17); c.lineTo(-1.2 + i * 2.2, -17); c.lineTo(-1.8 + i * 2.2, -14.4); c.closePath(); c.fill(); }
+  c.beginPath(); c.moveTo(-1.6, -35.2); c.lineTo(3.4, -35.2); c.lineTo(6.4, -29.4); c.lineTo(4.2, -27.4); c.lineTo(.4, -29.4); c.lineTo(-1.6, -31.5); c.closePath(); c.fill();
+  c.fillStyle = "#14110d"; c.fillRect(1.6, -33.6, 1.7, 1.4); c.fillRect(4.6, -29.6, .9, .9);
+  c.strokeStyle = "#cdbf9e"; c.lineWidth = 1; c.beginPath(); c.moveTo(.2, -35); c.lineTo(-1.2, -39.6); c.lineTo(-2.8, -40.8); c.moveTo(-.7, -37.8); c.lineTo(.8, -39.8); c.moveTo(2.4, -35); c.lineTo(3.8, -39.2); c.lineTo(5.4, -40.2); c.stroke();
+ } else if (kit === 4) {
+  // armatura di legno: assi legate con la corda, spallaccio, elmo di latta
+  c.fillStyle = "#3a3d42"; c.fillRect(-3.6, -28, 7.2, 12.8);
+  for (let i = 0; i < 4; i++) { c.fillStyle = i % 2 ? "#7a5a38" : "#6a4c2e"; c.fillRect(-4.4 + i * 2.2, -27.4 + (i % 2) * .8, 2.2, 11.6 - (i % 3)); }
+  c.fillStyle = "#c9b68c"; c.fillRect(-4.6, -23.6, 9.2, .8); c.fillRect(-4.6, -19.4, 9.2, .8);
+  c.fillStyle = "#5f452b"; c.fillRect(-5.6, -29, 11.2, 1.9);
+  c.fillStyle = sk[0]; c.beginPath(); c.arc(.5, -32, 3.6, 0, TAU); c.fill();
+  c.fillStyle = "#b5432f"; c.beginPath(); c.arc(.6, -33.2, 4.3, PI, TAU); c.lineTo(4.9, -31.6); c.lineTo(-3.7, -31.6); c.closePath(); c.fill();
+  c.fillRect(1.2, -31.8, 3.7, 4.6);
+  c.fillStyle = "#14110d"; c.fillRect(1.8, -32.5, 3.1, 1.3);
+  c.fillStyle = "rgba(255,240,215,.4)"; c.fillRect(-3.4, -34.6, 8, .9);
+ } else if (kit === 5) {
+  // camicia a quadri rossa e nera, berretto di lana
+  c.fillStyle = "#a8322a"; c.fillRect(-4, -28, 8, 13.2);
+  c.fillStyle = "rgba(20,14,12,.55)"; for (let i = 0; i < 3; i++) c.fillRect(-4, -25.2 + i * 4, 8, 1.6); for (let i = 0; i < 2; i++) c.fillRect(-2.4 + i * 3.4, -28, 1.4, 13.2);
+  c.fillStyle = "#4a3326"; c.fillRect(-4, -28, 8, 2.2);
+  c.fillStyle = sk[0]; c.beginPath(); c.arc(.5, -32, 3.6, 0, TAU); c.fill();
+  c.fillStyle = "#1d1f22"; c.beginPath(); c.arc(.4, -32.8, 3.9, PI, TAU); c.closePath(); c.fill(); c.fillRect(-3.6, -33.2, 8, 1.5);
+  c.fillStyle = "#1a1512"; c.fillRect(2.7, -31.4, .9, .9);
+ } else if (kit === 6) {
+  // militare: divisa color sabbia, giubbotto con le tasche, elmetto
+  c.fillStyle = "#b39a6b"; c.fillRect(-4, -28, 8, 13.4);
+  c.fillStyle = "#4a4a46"; c.fillRect(-4.3, -27, 8.6, 9.4);
+  c.fillStyle = "#33332f"; c.fillRect(-.4, -22, 4.2, 3.6); c.fillRect(-3.8, -22, 2.6, 3.6); c.fillRect(-4.2, -17.6, 8.4, 1.4);
+  c.fillStyle = sk[0]; c.beginPath(); c.arc(.5, -32, 3.6, 0, TAU); c.fill();
+  c.fillStyle = "#2e241c"; c.beginPath(); c.ellipse(2.2, -29.8, 2.2, 1.9, 0, 0, TAU); c.fill();
+  c.fillStyle = "#6b5a3a"; c.beginPath(); c.arc(.3, -32.8, 4.4, PI, TAU); c.lineTo(5.3, -32.2); c.lineTo(-4.1, -32.2); c.closePath(); c.fill();
+  c.fillStyle = "#1a1512"; c.fillRect(2.8, -31.6, .9, .9);
+ }
+ if (o.hat === "bucket") {
+  // secchio blu rovesciato in testa, con la toppa di rete davanti agli occhi
+  c.fillStyle = "#3f6fa8"; c.beginPath(); c.moveTo(-3.6, -37); c.lineTo(4.4, -37); c.lineTo(5.4, -29.6); c.lineTo(-4.6, -29.6); c.closePath(); c.fill();
+  c.fillStyle = "#2f5687"; c.fillRect(-4.6, -30.6, 10, 1); c.fillRect(-3.7, -35.6, 8.3, .8);
+  c.fillStyle = "rgba(150,74,36,.5)"; c.fillRect(-2.6, -34, 2, 1.4);
+  c.fillStyle = "#1a1c1e"; c.fillRect(1.8, -33.8, 3.2, 2.8); c.fillStyle = "rgba(160,170,175,.5)"; for (let i = 0; i < 3; i++) { c.fillRect(1.8 + i * 1.1, -33.8, .3, 2.8); c.fillRect(1.8, -33.6 + i, 3.2, .3); }
+ }
+ if (long) {
+  rot(1);
+  if (a === "ak") {
+   // AK: calcio a manico di pala rosso col nastro blu, impugnatura di legno, caricatore col nastro, fascette arancioni
+   c.strokeStyle = "#c2503c"; c.lineWidth = 1.3; c.beginPath(); c.moveTo(-2, -22); c.lineTo(-9, -23.6); c.lineTo(-9, -18.6); c.lineTo(-2, -20.6); c.stroke();
+   c.strokeStyle = "#4d79b5"; c.lineWidth = 1.7; c.beginPath(); c.moveTo(-9, -22.6); c.lineTo(-9, -19.6); c.stroke();
+   c.fillStyle = "#9a6238"; c.beginPath(); c.moveTo(.2, -20.2); c.lineTo(2.4, -20.2); c.lineTo(1.5, -16.8); c.lineTo(-.7, -17.2); c.closePath(); c.fill();
+   c.fillStyle = "#2b2e33"; c.fillRect(-2, -23.2, 9.5, 3.1); c.fillRect(7.5, -23, 5.4, 2.5); c.fillRect(12.9, -22.4, 5.6, 1.1); c.fillRect(18.2, -23.1, 1.8, 2.3); c.fillRect(16.6, -24, .9, 1.7);
+   c.beginPath(); c.moveTo(3, -20.2); c.lineTo(5.9, -20.2); c.quadraticCurveTo(7.8, -17, 8.8, -14.6); c.lineTo(6.1, -14); c.quadraticCurveTo(5, -17, 3, -18.6); c.closePath(); c.fill();
+   c.fillStyle = "#9aa0a5"; c.beginPath(); c.moveTo(4.6, -18); c.lineTo(7.2, -18.3); c.lineTo(8, -16.4); c.lineTo(5.5, -16); c.closePath(); c.fill();
+   c.fillStyle = "#d98a3a"; c.fillRect(7.5, -23, .9, 2.5); c.fillRect(12, -23, .9, 2.5);
+  } else if (a === "m249") {
+   // M249: tutta nera, con la cassetta verde delle munizioni sotto e il bipiede ripiegato
+   c.fillStyle = "#1d1f21"; c.beginPath(); c.moveTo(-2, -23.4); c.lineTo(-9, -23); c.lineTo(-9, -19); c.lineTo(-2, -20.2); c.closePath(); c.fill();
+   c.fillRect(-2, -23.8, 11.5, 4); c.fillRect(9.5, -22.9, 10.5, 1.5); c.fillRect(19.2, -23.4, 1.2, 2.4); c.fillRect(3, -25, 5, 1.2); c.fillRect(.2, -20, 2, 3.2);
+   c.fillStyle = "#55613a"; c.fillRect(3.2, -19.9, 5.4, 4.6); c.fillStyle = "rgba(0,0,0,.3)"; c.fillRect(3.2, -17.8, 5.4, .8);
+   c.strokeStyle = "#1d1f21"; c.lineWidth = .9; c.beginPath(); c.moveTo(15, -21.6); c.lineTo(12.4, -18.6); c.stroke();
+  } else {
+   // doppietta: calcio di legno e due canne
+   c.fillStyle = "#7a5533"; c.beginPath(); c.moveTo(-1, -23.2); c.lineTo(-8.5, -21.6); c.lineTo(-8.5, -18.4); c.lineTo(-1, -20.2); c.closePath(); c.fill();
+   c.fillStyle = "#5c6e64"; c.fillRect(-1, -23.6, 17.5, 1.5); c.fillRect(-1, -21.9, 17.5, 1.5);
+   c.fillStyle = "#8a4a2e"; c.fillRect(3.4, -23.8, 1.4, 3.6); c.fillRect(10, -23.8, 1.4, 3.6);
+   c.fillStyle = "#14110d"; c.fillRect(16.1, -23.3, .5, .9); c.fillRect(16.1, -21.6, .5, .9);
+  }
+  arm([-.8, -25.5, -2.6, -20.8, 1, -19.4], top, 3.1); hand(1.6, -19.2); hand(9.4, -21, 1); rot(0);
+ } else if (a === "xbow") {
+  // balestra: fusto di legno, archetto in punta, corda tesa e dardo
+  rot(1);
+  c.fillStyle = "#7a5533"; c.fillRect(-5, -22.8, 16, 2.2); c.fillRect(-7.5, -22.4, 3, 3.4);
+  c.strokeStyle = "#3a3d3f"; c.lineWidth = 1.4; c.beginPath(); c.moveTo(8.6, -28); c.quadraticCurveTo(12.4, -21.8, 8.6, -15.6); c.stroke();
+  c.strokeStyle = "rgba(236,228,214,.7)"; c.lineWidth = .5; c.beginPath(); c.moveTo(8.6, -28); c.lineTo(2.5, -22.6); c.lineTo(8.6, -15.6); c.stroke();
+  c.strokeStyle = "#b9b5a6"; c.lineWidth = .8; c.beginPath(); c.moveTo(2.5, -23.2); c.lineTo(13.5, -23.2); c.stroke();
+  arm([-.8, -25.5, -2.6, -20.8, .4, -20.2], top, 3.1); hand(.8, -20); hand(7.6, -21.2, 1); rot(0);
+ } else if (a === "pistol") {
+  rot(1); arm([0, -25.5, 9, -25.4], top);
+  c.fillStyle = "#2b2c2b"; c.fillRect(8.8, -27.6, 5.6, 1.8); c.fillRect(8.8, -26.2, 1.8, 2.8);
+  hand(9.6, -25.2); rot(0);
+ } else if (a === "bow") {
+  c.strokeStyle = "#8a5a33"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(8, -36); c.quadraticCurveTo(15 - pull * 1.5, -25, 8, -14); c.stroke();
+  c.strokeStyle = "rgba(236,228,214,.7)"; c.lineWidth = .5; c.beginPath(); c.moveTo(8, -36); c.lineTo(8 - pull * 7, -25); c.lineTo(8, -14); c.stroke();
+  if (o.arrow) { c.strokeStyle = "#b9b5a6"; c.lineWidth = .8; c.beginPath(); c.moveTo(8 - pull * 7, -25); c.lineTo(17, -25); c.stroke(); }
+  arm([.5, -25.5, 10.5, -25], top); hand(11.2, -25); hand(8 - pull * 7, -25);
+ } else if (a === "rock") {
+  const th = -1.9 + 2.4 * (o.sw || 0), px = Math.cos(th) * 9.5, py = -25.5 + Math.sin(th) * 9.5;
+  arm([0, -25.5, px, py], top); c.fillStyle = "#8f8f88"; c.beginPath(); c.arc(px + Math.cos(th) * 1.8, py + Math.sin(th) * 1.8, 2.5, 0, TAU); c.fill(); hand(px, py);
+ } else if (dn) { arm([0, -25.5, 8, -23], top); hand(8.4, -22.8); }
+ else { arm([0, -25.5, .9, -20, 1.6, -15.5], top); hand(1.7, -15.2); }
+ c.restore();
 }
 
-let raf = 0, builtW = 0;
-const tcv = document.createElement("canvas"), tcx = tcv.getContext("2d");
+let raf = 0, builtW = 0, ev = null, chase = null;
 function draw(){
  raf = 0;
  const W = innerWidth, H = innerHeight, y = scrollY;
@@ -671,46 +1303,183 @@ function draw(){
  if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
  ctx.setTransform(D, 0, 0, D, 0, 0);
  const calm = still.matches;
- const ground = top.getBoundingClientRect().bottom + y, tunnelY = main.getBoundingClientRect().top + y - 24;
- const sh = SH * S, ox = W - DW, lay = f => ground - sh - y * (calm ? 1 : f);
- const groundY = lay(1) + sh, tt = tunnelY - y;
+ const ground = top.getBoundingClientRect().bottom + y;
+ // il mondo parte più lento della pagina e poi la raggiunge: così la superficie resta sullo schermo
+ // più a lungo e le schede le scorrono sopra
+ const wy = calm ? y : y - 320 * (1 - Math.exp(-Math.max(0, y) / 450));
+ const sh = SH * S, ox = W - DW, lay = f => ground - sh - wy * (calm ? 1 : f);
+ const groundY = lay(1) + sh;
+ let live = false;
+ if (intro) {
+  const t = calm ? 0 : Math.min(y, 600), tf = t ? "translate3d(0," + (t * .32).toFixed(1) + "px,0)" : "", op = t ? Math.max(0, 1 - t / 380).toFixed(2) : "";
+  if (intro.style.transform !== tf) { intro.style.transform = tf; intro.style.opacity = op; }
+ }
 
  if (groundY > 0) {
-  const hz = lay(.3) + HOR * S;
+  const hz = lay(.12) + HOR * S;
   const g = ctx.createLinearGradient(0, hz - 640, 0, hz);
   g.addColorStop(0, "#121418"); g.addColorStop(.45, "#221f1f"); g.addColorStop(.78, "#4a3326"); g.addColorStop(1, "#9a5e33");
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, Math.min(H, groundY));
   const put = (img, f) => { const yy = lay(f); if (yy < H && yy + sh > 0) ctx.drawImage(img, ox, yy, DW, sh); };
-  put(L.sky, .3); put(L.farL, .45); put(L.midL, .7); put(L.nearL, 1);
+  put(L.sky, .12); put(L.farL, .3); put(L.midL, .55); put(L.nearL, 1);
  }
- const eTop = Math.max(0, groundY), eBot = Math.min(H, tt);
- if (eBot > eTop) {
-  ctx.save(); ctx.beginPath(); ctx.rect(0, eTop, W, eBot - eTop); ctx.clip();
-  ctx.drawImage(L.earth, ox, groundY, DW, 1000);
-  if (groundY + 1000 < eBot) { ctx.fillStyle = "#0f0d0a"; ctx.fillRect(0, groundY + 1000, W, eBot - groundY - 1000); }
+ if (groundY < H) {
+  // sottoterra la parallasse è leggera: la parete di terra resta appena indietro,
+  // gli oggetti sepolti si muovono quasi insieme alla pagina
+  const eTop = Math.max(0, groundY), q = calm ? 0 : y;
+  const tile = (img, ty, th, flip) => { if (flip) { ctx.save(); ctx.translate(W, 0); ctx.scale(-1, 1); ctx.drawImage(img, 0, ty, W, th + 1); ctx.restore(); } else ctx.drawImage(img, 0, ty, W, th + 1); };
+  if (!L.wall) { L.wall = soilWall(); L.roots = rootStrip(); }
+  ctx.save(); ctx.beginPath(); ctx.rect(0, eTop, W, H - eTop); ctx.clip();
+  let base = Math.round(groundY + q * .14);
+  for (let k = Math.floor((eTop - base) / TILE); base + k * TILE < H; k++) tile(L.wall, base + k * TILE, TILE, k & 1);
+  if (groundY + 240 > 0) ctx.drawImage(L.roots, 0, groundY, W, 240);
+  const sb = Math.round(groundY + q * .05);
+  const each = fn => { for (let k = Math.max(0, Math.floor((eTop - sb) / TILE)); sb + k * TILE < H; k++) { const v = k ? 1 + (k + 1) % 4 : 0; fn(L.stuff[v] || (L.stuff[v] = stuffTile(v)), sb + k * TILE, k && ((k - 1) / 4 | 0) % 2); } };
+  each((t, ty, fl) => tile(t[0], ty, TILE, fl));
+  // buio che cresce con la profondità e si chiude appena prima della galleria
+  const tunH = TUNB * ST, tunY = (foot ? foot.getBoundingClientRect().top : 1e9) - tunH;
+  const dark = sy => { const a = .78 * (1 - Math.exp(-(sy - groundY) / 1900)), t = Math.max(0, Math.min(1, 1 - (tunY - sy) / 700)); return Math.max(a, .93 * t * t * (3 - 2 * t)); };
+  const g = ctx.createLinearGradient(0, eTop, 0, H);
+  for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, "rgba(5,4,3," + dark(eTop + (H - eTop) * i / 8).toFixed(3) + ")");
+  ctx.fillStyle = g; ctx.fillRect(0, eTop, W, H - eTop);
+  // la luce dei funghi sta sopra il buio
+  ctx.globalCompositeOperation = "lighter"; each((t, ty, fl) => { if (t[1]) tile(t[1], ty, TILE, fl); }); ctx.globalCompositeOperation = "source-over";
   ctx.restore();
- }
- if (tt < H) {
-  const wt = Math.max(0, tt);
-  ctx.save(); ctx.beginPath(); ctx.rect(0, wt, W, H - wt); ctx.clip();
-  const TD = Math.min(D, 1) * (W < 760 ? .55 : .8), tw = Math.ceil(W * TD), th = Math.ceil(H * TD);
-  if (tcv.width !== tw || tcv.height !== th) { tcv.width = tw; tcv.height = th; }
-  tcx.setTransform(TD, 0, 0, TD, 0, 0);
-  tunnel(tcx, W, H, calm ? 0 : Math.max(0, y - (tunnelY - H)) * .003);
-  ctx.drawImage(tcv, 0, 0, W, H);
-  ctx.restore();
-  if (tt > 0) {
-   const g = ctx.createLinearGradient(0, tt - 22, 0, tt); g.addColorStop(0, "#3c372f"); g.addColorStop(1, "#1f1c18");
-   ctx.fillStyle = g; ctx.fillRect(0, tt - 22, W, 22); ctx.fillStyle = "rgba(255,240,220,.08)"; ctx.fillRect(0, tt - 22, W, 1);
-   const s2 = ctx.createLinearGradient(0, tt, 0, tt + 60); s2.addColorStop(0, "rgba(0,0,0,.6)"); s2.addColorStop(1, "rgba(0,0,0,0)");
-   ctx.fillStyle = s2; ctx.fillRect(0, tt, W, 60);
+  // il chiarore sopra la galleria comincia prima che la galleria entri nello schermo, così non scatta
+  if (tunY - 420 < H && tunY + tunH > 0) {
+   ctx.globalCompositeOperation = "lighter";
+   const lg = ctx.createLinearGradient(0, tunY - 420, 0, tunY + 100 * ST); lg.addColorStop(0, "rgba(255,196,120,0)"); lg.addColorStop(1, "rgba(255,196,120,.15)");
+   ctx.fillStyle = lg; ctx.fillRect(0, tunY - 420, W, 420 + 100 * ST);
+   ctx.globalCompositeOperation = "source-over";
+  }
+  if (tunY < H && tunY + tunH > 0) {
+   if (!L.tun) { L.tun = tunnelLayer(); L.train = []; }
+   // la parete scorre di lato mentre scendi, come se la galleria ti portasse via
+   const pw = PWB * ST, pan = calm ? 0 : y * .3;
+   for (let x = -(pan % pw); x < W; x += pw) ctx.drawImage(L.tun, x, tunY, pw + 1, tunH);
+   // il trenino attraversa da destra a sinistra, poi una pausa e riparte. A ogni passaggio cambiano carico e scena:
+   // 0 il giocatore che salta sul carico e l'agguato alla porta, 1 il barile spaccato con la pietra, 2 l'inseguimento,
+   // 3 nessun treno: il nudo dell'inseguimento finisce la corsa da solo, 4 la pattuglia
+   const tw = TRW * ST, beam = 300 * ST, span = W + tw + beam, v = 40 + 70 * ST, T = span / v + 2.5, now = performance.now() / 1000, d = (now % T) * v;
+   const pass = Math.floor(now / T), kind = calm ? 0 : pass % 5, ps = ST * 1.5;
+   const tx = calm ? W * .5 : W + beam + 10 - Math.min(d, span + 20), ty = tunY + (320 - 88) * ST + (calm ? 0 : Math.sin(now * 11) * .35);
+   const shots = [];
+   // porta aperta sul vano buio: si ferma sopra il binario
+   const door = (dsx, open) => { const dy0 = tunY + 239 * ST, dh = 81 * ST, lw = (48 - 40 * open) * ST; ctx.fillStyle = "#070605"; ctx.fillRect(dsx, dy0, 48 * ST, dh); ctx.fillStyle = "#26251f"; ctx.fillRect(dsx, dy0, lw, dh); ctx.fillStyle = "rgba(255,240,210,.12)"; ctx.fillRect(dsx + lw - 1.5 * ST, dy0, 1.5 * ST, dh); ctx.fillStyle = "#151411"; ctx.fillRect(dsx + lw * .79, dy0 + 47 * ST, lw / 12, 10 * ST); };
+   let hero = null;
+   if (kind === 0) {
+    const hs = calm ? 0 : now / .95, hi = Math.floor(hs) % HOPS.length, hu = Math.max(0, (hs % 1 - .42) / .58), pa = PERCH[HOPS[hi]], pb = PERCH[HOPS[(hi + 1) % HOPS.length]];
+    hero = {x: tx + (pa[0] + (pb[0] - pa[0]) * hu) * ST, y: ty + (pa[1] + (pb[1] - pa[1]) * hu - 72 * hu * (1 - hu)) * ST, dir: pb[0] < pa[0] ? -1 : 1, o: {arm: "ak", air: Math.sin(hu * PI)}};
+    if (!calm) {
+     // si cerca una porta davanti al treno, abbastanza lontana perché la scena finisca prima che ci arrivi
+     if (!ev || ev.pass !== pass) for (let k = Math.floor(pan / pw) - 1; k * pw - pan < W; k++) for (const dx of DOORS) { const sx = k * pw + dx * ST - pan, gap = tx - sx; if (sx > 20 && sx < W - 70 * ST && gap > v * 4.6 && gap < v * 6.2) ev = {pass, wx: k * pw + dx * ST, t0: now}; }
+     if (ev && ev.pass === pass && now - ev.t0 < 5.4) {
+      const te = now - ev.t0, dsx = ev.wx - pan, gy = tunY + 321 * ST, cx = dsx + 24 * ST, out = 58 * ST;
+      door(dsx, Math.max(0, Math.min(1, te / .4, (5.4 - te) / .5)));
+      if (te > .45 && te < 4.9) {
+       // esce un nudo con l'arco, tira, viene colpito, va a terra e torna dentro carponi
+       const bk = (pass / 5 | 0) % 2, o = bk ? {kit: 1, skin: 0, hat: "bucket", arm: "db"} : {kit: 1, skin: 1, arm: "bow"}; let nx = cx + out, nd = 1;
+       if (te < 1.2) { nx = cx + out * (te - .45) / .75; o.run = te * 13; }
+       else if (te < 2.3) { o.pull = te < 1.8 ? Math.max(0, Math.min(1, (te - 1.25) / .4)) : 0; o.arrow = te < 1.8; }
+       else { o.arm = ""; o.down = Math.min(1, (te - 2.3) / .25); if (te > 2.6) { nx = cx + out * (1 - Math.min(1, (te - 2.6) / 1.9)); nd = -1; o.cr = te * 9; } }
+       ctx.globalAlpha = Math.max(0, Math.min(1, (te - .45) / .2, (4.9 - te) / .35));
+       player(ctx, nx, gy, ps, nd, o);
+       ctx.globalAlpha = 1;
+       if (bk && te >= 1.8 && te < 1.88) shots.push([nx + 17 * ps, gy - 22.6 * ps, hero.x + 40 * ST, hero.y - 70 * ps]);
+       if (!bk && te >= 1.8 && te < 2.1) {
+        const p = (te - 1.8) / .3, x0 = nx + 14 * ps, y0 = gy - 25 * ps, x1 = hero.x, y1 = hero.y - 20 * ps, ln = Math.hypot(x1 - x0, y1 - y0) || 1, ax = x0 + (x1 - x0) * p, ay = y0 + (y1 - y0) * p;
+        ctx.strokeStyle = "#cfc8b4"; ctx.lineWidth = 1.2 * ST; ctx.beginPath(); ctx.moveTo(ax - (x1 - x0) / ln * 16 * ST, ay - (y1 - y0) / ln * 16 * ST); ctx.lineTo(ax, ay); ctx.stroke();
+       }
+       // chi sta sul treno si gira e risponde con tre colpi
+       if (te > 1.5 && te < 2.7) hero.dir = nx < hero.x ? -1 : 1;
+       for (const ts of [2.1, 2.2, 2.3]) if (te >= ts && te < ts + .07) shots.push([hero.x + hero.dir * 19.4 * ps, hero.y - 21.8 * ps, nx, gy - 22 * ps]);
+      }
+     }
+    }
+   } else if (kind === 2) hero = {x: tx + 290 * ST, y: ty + 31.7 * ST, dir: 1, o: {kit: 6, arm: "m249"}};
+   // inseguimento: un nudo con la pietra in mano corre dietro al treno ma è molto più lento e resta indietro.
+   // Dal vagone il militare lo tiene sotto tiro e apre il fuoco solo quando il treno è a metà galleria: la raffica
+   // gli fa salire la canna e i colpi vanno dappertutto. Il nudo si infila nella porta più a sinistra e la richiude.
+   let rx = 1e9, firing = false, ra = 1;
+   if (kind === 2 || kind === 3) {
+    const tr = now % T + (kind === 3 ? T : 0), t0 = (beam + 10 + tw) / v, id = pass - (kind === 3 ? 1 : 0);
+    rx = W + 20 * ST - (W + 60 * ST) / (2 * T - 4 - t0) * (tr - t0);
+    if (!chase || chase.id !== id) chase = {id, wx: null, tIn: 0};
+    if (chase.wx == null && rx < W) { chase.wx = NaN; let best = 1e9; for (let k = Math.floor(pan / pw) - 1; k * pw - pan < W; k++) for (const dx of DOORS) { const sx = k * pw + dx * ST - pan; if (sx > 30 && sx < rx - 150 * ST && sx < best) { best = sx; chase.wx = k * pw + dx * ST; } } }
+    if (chase.wx === chase.wx && chase.wx != null) {
+     const dsx = chase.wx - pan, cx = dsx + 24 * ST;
+     if (!chase.tIn && rx <= cx) chase.tIn = now;
+     const since = chase.tIn ? now - chase.tIn : 0, open = chase.tIn ? 1 - Math.max(0, Math.min(1, (since - .5) / .5)) : Math.max(0, Math.min(1, (110 * ST - (rx - cx)) / (50 * ST)));
+     if (open > 0) door(dsx, open);
+     if (chase.tIn) { rx = cx; ra = Math.max(0, 1 - since / .4); }
+    }
+    if (hero && rx < W + 10 && !chase.tIn) {
+     const base = Math.max(-.15, Math.min(.6, Math.atan2(tunY + 324 * ST - hero.y, rx - hero.x))), tb = now % 2.6;
+     firing = hero.x < W * .5 && tx + tw > 0 && tb < 1.7;
+     hero.o.aim = firing ? base - .3 * tb / 1.7 + .15 * Math.sin(now * 23) + .11 * Math.sin(now * 13.7 + 1) + .22 * Math.sin(now * 3.1) : base + .03 * Math.sin(now * 2);
+    }
+   }
+   if (kind !== 3 && tx - beam < W && tx + tw > 0) {
+    ctx.globalCompositeOperation = "lighter";
+    const hx = tx + 12 * ST, hy = ty + 48 * ST, hg = ctx.createLinearGradient(hx, 0, hx - 300 * ST, 0); hg.addColorStop(0, "rgba(255,214,150,.3)"); hg.addColorStop(.6, "rgba(255,214,150,.08)"); hg.addColorStop(1, "rgba(255,214,150,0)");
+    ctx.fillStyle = hg; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx - 300 * ST, hy - 46 * ST); ctx.lineTo(hx - 300 * ST, tunY + 352 * ST); ctx.closePath(); ctx.fill();
+    ctx.globalCompositeOperation = "source-over";
+    const tk = kind === 4 ? 2 : kind; ctx.drawImage(L.train[tk] || (L.train[tk] = trainLayer(tk)), tx, ty, tw, TRH * ST);
+    const rr = 10 * ST, wy = ty + 78 * ST, rot = calm ? 0 : -d / rr;
+    for (const wx of [34, 122, 196, 296]) {
+     const px = tx + wx * ST;
+     ctx.fillStyle = "#0f0e0c"; ctx.beginPath(); ctx.arc(px, wy, rr, 0, TAU); ctx.fill();
+     ctx.strokeStyle = "#57534a"; ctx.lineWidth = 1.6 * ST; ctx.beginPath();
+     for (let i = 0; i < 2; i++) { const a = rot + i * PI / 2; ctx.moveTo(px - Math.cos(a) * rr * .7, wy - Math.sin(a) * rr * .7); ctx.lineTo(px + Math.cos(a) * rr * .7, wy + Math.sin(a) * rr * .7); }
+     ctx.stroke();
+    }
+    // lampeggiante sul tetto
+    const bl = calm ? .5 : .5 + .5 * Math.sin(now * 5);
+    ctx.fillStyle = "rgba(255,180,70," + (.35 + .65 * bl).toFixed(2) + ")"; ctx.fillRect(tx + 40 * ST, ty + 6 * ST, 8 * ST, 5 * ST);
+    if (kind === 1) {
+     // uno in tuta gialla seduto sulla cassa, e un nudo che spacca il barile con la pietra
+     const s1 = (now * 1.5) % 1, sw = s1 < .6 ? 1 - s1 / .6 : Math.min(1, (s1 - .6) / .12);
+     player(ctx, tx + 204 * ST, ty + 31.7 * ST, ps, -1, {kit: 2, sit: 1, arm: "m249", sw: Math.sin(now * 2.4)});
+     player(ctx, tx + 300 * ST, ty + 27.2 * ST, ps, now % 5 < 2.5 ? 1 : -1, {kit: 5, skin: 1, arm: "pistol"});
+     player(ctx, tx + 238 * ST, ty + 50 * ST, ps, 1, {kit: 1, skin: 2, beard: 1, arm: "rock", sw});
+     if (s1 > .72 && s1 < .86) { ctx.strokeStyle = "rgba(255,226,160,.8)"; ctx.lineWidth = 1.2 * ST; ctx.beginPath(); for (const [ax, ay] of [[-7, -6], [-2, -9], [5, -7]]) { ctx.moveTo(tx + 255 * ST, ty + 22 * ST); ctx.lineTo(tx + (255 + ax) * ST, ty + (22 + ay) * ST); } ctx.stroke(); }
+    } else if (kind === 4) {
+     // pattuglia: il nudo col secchio in testa e la doppietta che salta in cima alle casse, l'armatura d'ossa
+     // con la balestra che scruta la galleria, e l'armatura di legno che si accovaccia a ripetizione sul pianale
+     const j = Math.abs(Math.sin(now * 4.2));
+     player(ctx, tx + 256 * ST, ty + 50 * ST, ps, 1, {kit: 4, arm: "ak", crouch: Math.max(0, Math.sin(now * 9))});
+     player(ctx, tx + 290 * ST, ty + 31.7 * ST, ps, now % 6 < 3 ? 1 : -1, {kit: 3, skin: 1, arm: "xbow", aim: Math.sin(now * 1.4) * .22});
+     player(ctx, tx + 214 * ST, ty + (9 - j * 12) * ST, ps, -1, {kit: 1, skin: 2, hat: "bucket", arm: "db", air: j});
+    }
+    if (hero) player(ctx, hero.x, hero.y, ps, hero.dir, hero.o);
+   }
+   if (ra > 0 && rx < W + 30 * ST && rx > -30 * ST) { ctx.globalAlpha = ra; player(ctx, rx, tunY + 324 * ST - (firing ? Math.abs(Math.sin(now * 9)) * 5 * ST : 0), ps, -1, {kit: 1, skin: 0, beard: 1, arm: "rock", sw: .2, run: now * 10}); ctx.globalAlpha = 1; }
+   if (firing && now % .11 < .05) {
+    // la scia segue la canna e finisce dove capita: pavimento, soffitto o in fondo alla galleria
+    const a = hero.o.aim, sa = Math.sin(a), mx = hero.x + (19.4 * Math.cos(a) - 2.2 * sa) * ps, my = hero.y + (-24 + 19.4 * sa + 2.2 * Math.cos(a)) * ps;
+    const len = Math.min(640 * ST, sa > .02 ? (tunY + 350 * ST - my) / sa : sa < -.02 ? (tunY + 118 * ST - my) / sa : 1e9);
+    shots.push([mx, my, mx + Math.cos(a) * len, my + sa * len]);
+   }
+   // colpi: vampata alla bocca del fucile e scia
+   for (const [x1, y1, x2, y2] of shots) {
+    ctx.globalCompositeOperation = "lighter";
+    ctx.strokeStyle = "rgba(255,226,160,.7)"; ctx.lineWidth = 1.3 * ST; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    const fg = ctx.createRadialGradient(x1, y1, 0, x1, y1, 15 * ST); fg.addColorStop(0, "rgba(255,236,190,.9)"); fg.addColorStop(.4, "rgba(255,190,90,.35)"); fg.addColorStop(1, "rgba(255,170,60,0)");
+    ctx.fillStyle = fg; ctx.fillRect(x1 - 15 * ST, y1 - 15 * ST, 30 * ST, 30 * ST);
+    ctx.fillStyle = "rgba(255,226,160,.8)"; ctx.fillRect(x2 - 1.5 * ST, y2 - 1.5 * ST, 3 * ST, 3 * ST);
+    ctx.globalCompositeOperation = "source-over";
+   }
+   live = !calm && !document.hidden;
   }
  }
  ctx.fillStyle = GRAIN; ctx.fillRect(0, 0, W, H);
+ // con la galleria sullo schermo il trenino continua a muoversi; altrove si ridisegna solo allo scroll
+ if (live) raf = requestAnimationFrame(draw);
 }
 const req = () => { if (!raf) raf = requestAnimationFrame(draw); };
 addEventListener("scroll", req, {passive:true});
 addEventListener("resize", req);
+document.addEventListener("visibilitychange", req);
 still.addEventListener?.("change", req);
 if (window.ResizeObserver) new ResizeObserver(req).observe(document.body);
 req();

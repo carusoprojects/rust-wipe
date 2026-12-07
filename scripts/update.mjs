@@ -1,14 +1,16 @@
 // Aggiorna i dati dei wipe.
-// 1. Legge da Steam la lista dei server Rust con limite gruppo 2 o 3.
-// 2. Tiene solo quelli in Europa.
+// 1. Legge da Steam la lista dei server Rust, di qualsiasi limite di gruppo.
+// 2. Tiene solo quelli in Europa che hanno giocatori (o che si seguono già).
 // 3. Registra l'ora di ogni wipe (tag "born" del server) in history.json.
-// 4. Stima il prossimo wipe e scrive data.json per il sito.
+// 4. Chiede a ogni server le sue regole pubbliche (A2S_RULES) per avere sito e immagine della mappa.
+// 5. Stima il prossimo wipe e scrive data.json per il sito.
 //
 // Uso: STEAM_API_KEY=... node scripts/update.mjs <cartella-output>
 // Test: MOCK_FILE=servers.json NOW=2026-12-07T03:00:00Z node scripts/update.mjs out
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import dgram from 'node:dgram';
 import { fileURLToPath } from 'node:url';
 
 const OUT = process.argv[2] || 'out';
@@ -181,9 +183,9 @@ function predict(name, wipes, tags, known) {
 }
 
 /* ---------- Steam ---------- */
-async function steamList(filter) {
+async function steamList(filter, tries = 3) {
   const u = 'https://api.steampowered.com/IGameServersService/GetServerList/v1/?key=' + encodeURIComponent(KEY) + '&limit=20000&filter=' + encodeURIComponent(filter);
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < tries; i++) {
     try {
       const r = await fetch(u, { signal: AbortSignal.timeout(90e3) });
       if (r.status === 403 || r.status === 401) throw Object.assign(new Error('Chiave Steam rifiutata (HTTP ' + r.status + '): controlla il secret STEAM_API_KEY'), { fatal: true });
@@ -193,33 +195,42 @@ async function steamList(filter) {
       if (e.fatal) throw e;
       console.error('Steam errore:', e.message);
     }
-    await sleep(5000 * (i + 1));
+    if (i < tries - 1) await sleep(5000 * (i + 1));
   }
-  throw new Error('Steam non risponde dopo 3 tentativi');
+  throw new Error('Steam non risponde dopo ' + tries + ' tentativi');
 }
 
 async function loadServers() {
   if (MOCK) return JSON.parse(await readFile(MOCK, 'utf8'));
   if (!KEY) throw new Error('Manca STEAM_API_KEY: aggiungila nei secret del repo (vedi README)');
-  const [a, b] = [await steamList('\\appid\\252490\\gametype\\ts2'), await steamList('\\appid\\252490\\gametype\\ts3')];
-  let all = [...a, ...b];
-  if (!all.length) {
-    console.log('Filtro per tag vuoto, scarico la lista completa');
-    all = await steamList('\\appid\\252490');
+  // Più richieste, poi si uniscono (i doppioni li toglie main). La lista completa può arrivare
+  // tagliata dal limite di Steam, quindi si chiedono a parte i server con giocatori, quelli col
+  // tag EU e i duo e trio. Se una richiesta fallisce bastano le altre.
+  const base = '\\appid\\252490', all = [];
+  for (const [f, label] of [[base + '\\empty\\1', 'con giocatori'], [base + '\\gametype\\EU', 'tag EU'], [base + '\\gametype\\ts2', 'duo'], [base + '\\gametype\\ts3', 'trio'], [base, 'lista completa']]) {
+    try {
+      const l = await steamList(f, 2);
+      console.log('Steam, ' + label + ':', l.length);
+      for (const s of l) all.push(s);
+    } catch (e) {
+      if (e.fatal) throw e;
+      console.error('Steam, ' + label + ':', e.message);
+    }
   }
+  if (!all.length) throw new Error('Steam non ha dato nessun server');
   return all;
 }
 
-/* ---------- geolocalizzazione (solo per i server senza tag EU) ---------- */
+/* ---------- geolocalizzazione: continente e paese, in cache come "EU:DE" ---------- */
 async function geolocate(ips) {
   const res = {};
   for (let i = 0; i < ips.length; i += 100) {
     const batch = ips.slice(i, i + 100);
     try {
-      const r = await fetch('http://ip-api.com/batch?fields=status,continentCode,query', { method: 'POST', body: JSON.stringify(batch), headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(20e3) });
+      const r = await fetch('http://ip-api.com/batch?fields=status,continentCode,countryCode,query', { method: 'POST', body: JSON.stringify(batch), headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(20e3) });
       if (r.status === 429) { console.error('ip-api: limite raggiunto, riprovo al prossimo giro'); break; }
       const j = await r.json();
-      for (const x of j) if (x.status === 'success') res[x.query] = x.continentCode || '?';
+      for (const x of j) if (x.status === 'success') res[x.query] = (x.continentCode || '?') + ':' + (x.countryCode || '');
       const left = +r.headers.get('x-rl'), ttl = +r.headers.get('x-ttl');
       await sleep(left === 0 ? (ttl + 1) * 1000 : 4200);
     } catch (e) {
@@ -228,6 +239,44 @@ async function geolocate(ips) {
     }
   }
   return res;
+}
+
+/* ---------- sito e mappa del server (A2S_RULES, il protocollo dei server browser) ---------- */
+// Risponde con le regole pubbliche del server: tra le altre url (server.url) e map_image_url.
+function a2sRules(ip, port, timeout = 2500) {
+  return new Promise(resolve => {
+    const sock = dgram.createSocket('udp4'), parts = new Map();
+    let done = false;
+    const finish = v => { if (done) return; done = true; clearTimeout(t); try { sock.close(); } catch { } resolve(v); };
+    const t = setTimeout(() => finish(null), timeout);
+    const ask = ch => sock.send(Buffer.concat([Buffer.from([0xff, 0xff, 0xff, 0xff, 0x56]), ch]), port, ip, e => { if (e) finish(null); });
+    const parse = b => {
+      if (b[4] === 0x41) return ask(b.subarray(5, 9));   // il server chiede di ripetere con il suo codice
+      if (b[4] !== 0x45) return finish(null);
+      const out = {}; let i = 7;
+      const str = () => { const j = b.indexOf(0, i), s = b.toString('utf8', i, j < 0 ? b.length : j); i = j < 0 ? b.length : j + 1; return s; };
+      while (i < b.length) { const k = str(); out[k] = str(); }
+      finish(out);
+    };
+    sock.on('error', () => finish(null));
+    sock.on('message', b => {
+      if (b.length < 5) return;
+      const head = b.readInt32LE(0);
+      if (head === -1) return parse(b);
+      // risposta divisa in più pacchetti: id, totale, numero, dimensione, poi i dati
+      if (head !== -2 || b.length < 12 || b.readInt32LE(4) < 0) return;
+      parts.set(b[9], b.subarray(12));
+      if (parts.size === b[8]) parse(Buffer.concat([...Array(b[8]).keys()].map(n => parts.get(n) || Buffer.alloc(0))));
+    });
+    ask(Buffer.from([0xff, 0xff, 0xff, 0xff]));
+  });
+}
+// tiene solo indirizzi web normali: il valore lo scrive chi gestisce il server
+function webUrl(u) {
+  u = String(u || '').trim();
+  if (!u || u.length > 300) return '';
+  if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+  try { const x = new URL(u); return /^https?:$/.test(x.protocol) && x.hostname.includes('.') ? x.href : ''; } catch { return ''; }
 }
 
 /* ---------- main ---------- */
@@ -252,22 +301,30 @@ async function main() {
     const ip = String(s.addr || '').split(':')[0];
     if (!ip || !s.gameport) continue;
     const t = parseTags(s.gametype);
-    if (t.ts !== 2 && t.ts !== 3) continue;
     const name = String(s.name || '').replace(/\s+/g, ' ').trim();
     if (!name || JUNK.test(name)) continue;
-    seen.set(ip + ':' + s.gameport, { ip, key: ip + ':' + s.gameport, name, t, players: t.cp ?? s.players ?? 0, max: t.mp ?? s.max_players ?? 0 });
+    seen.set(ip + ':' + s.gameport, { ip, qp: +String(s.addr).split(':')[1] || 0, key: ip + ':' + s.gameport, name, t, players: t.cp ?? s.players ?? 0, max: t.mp ?? s.max_players ?? 0 });
   }
 
+  // Si seguono solo i server vivi: con giocatori, già in storico o con orario dichiarato.
+  // Quelli vuoti e mai visti sono migliaia e non servono a nessuno.
+  const cand = [...seen.values()].filter(s => s.players > 0 || hist.s[s.key] || known.some(k => k.rx.test(s.name)));
+  console.log('Server da seguire:', cand.length, 'su', seen.size);
+
   // Europa: tag EU, oppure IP in Europa
+  const cont = ip => (hist.geo[ip] || '').split(':')[0], country = ip => (hist.geo[ip] || '').split(':')[1] || null;
   if (!NO_GEO) {
-    const need = [...new Set([...seen.values()].filter(s => !s.t.eu && !(s.ip in hist.geo)).map(s => s.ip))].slice(0, 1500);
+    // Il paese serve al filtro del sito: si cerca anche per i server col tag EU
+    // e per le voci vecchie della cache, che avevano solo il continente.
+    // Al massimo 2500 IP per giro (circa due minuti), partendo dai server più pieni: gli altri al giro dopo.
+    const need = [...new Set(cand.filter(s => !(s.ip in hist.geo) || ((s.t.eu || cont(s.ip) === 'EU') && !hist.geo[s.ip].includes(':'))).sort((a, b) => b.players - a.players).map(s => s.ip))].slice(0, 2500);
     if (need.length) {
       console.log('Geolocalizzo', need.length, 'IP');
       Object.assign(hist.geo, await geolocate(need));
     }
   }
-  const eu = [...seen.values()].filter(s => s.t.eu || hist.geo[s.ip] === 'EU');
-  console.log('Server EU duo/trio:', eu.length);
+  const eu = cand.filter(s => s.t.eu || cont(s.ip) === 'EU');
+  console.log('Server EU:', eu.length);
 
   // storico wipe
   for (const s of eu) {
@@ -284,6 +341,20 @@ async function main() {
   }
   for (const [k, h] of Object.entries(hist.s)) if (h.ls < NOW - 21 * D) delete hist.s[k];
 
+  // sito e mappa: si richiedono dopo ogni wipe (la mappa cambia) e comunque ogni 6 ore.
+  // Se un server non risponde si riprova dopo 3 ore. Al massimo 1000 per giro, dai più pieni.
+  if (!NO_GEO) {
+    const todo = eu.filter(s => { const h = hist.s[s.key]; return s.qp && !(h.ut > NOW - 6 * H && h.ut >= Math.min(s.t.born || 0, NOW)); }).sort((a, b) => b.players - a.players).slice(0, 1000);
+    console.log('Chiedo sito e mappa a', todo.length, 'server');
+    for (let i = 0; i < todo.length; i += 25) {
+      await Promise.all(todo.slice(i, i + 25).map(async s => {
+        const h = hist.s[s.key], r = await a2sRules(s.ip, s.qp);
+        if (r) { h.u = webUrl(r.url); h.mi = webUrl(r.map_image_url); h.ut = NOW; }
+        else h.ut = Math.max(NOW - 3 * H, Math.min(s.t.born || 0, NOW));
+      }));
+    }
+  }
+
   // dati per il sito
   const out = [];
   for (const s of eu) {
@@ -292,14 +363,17 @@ async function main() {
     const ex = done.length ? Math.round(done.reduce((a, c) => a + c, 0) / done.length) : null;
     const peakNow = h.w.at(-1)?.[1] || 0;
     const k = known.find(k => k.rx.test(s.name));
-    if (!k && Math.max(s.players, peakNow, ex || 0) < 1) continue;
+    // duo e trio entrano con almeno un giocatore; gli altri gruppi sono molti di più
+    // e entrano solo se arrivano ad almeno 5
+    if (!k && Math.max(s.players, peakNow, ex || 0) < (s.t.ts === 2 || s.t.ts === 3 ? 1 : 5)) continue;
     const p = predict(s.name, h.w, s.t, k);
     out.push({
-      n: s.name, c: s.key, g: s.t.ts, r: rateOf(s.name), md: s.t.modded ? 1 : 0,
+      n: s.name, c: s.key, cc: country(s.ip), g: s.t.ts || 0, r: rateOf(s.name), md: s.t.modded ? 1 : 0,
       p: s.players, m: s.max, q: s.t.qp || 0,
       lw: s.t.born ? Math.round(s.t.born / 1000) : null,
       nw: p.nw ? Math.round(p.nw / 1000) : null, cf: p.cf, sl: p.sl,
       ex, pk: peakNow, nh: h.w.length, no: k?.note || null,
+      w: h.u || null, mp: h.mi || null,
     });
   }
   out.sort((a, b) => (a.nw ?? 9e12) - (b.nw ?? 9e12) || b.p - a.p);
