@@ -82,7 +82,6 @@ function build(W){
 
  const sky = layer(c => {
   const r = rng(21);
-  [[300, 70, 420, 46], [760, 112, 520, 36], [1180, 58, 380, 40], [140, 138, 300, 26], [1320, 128, 320, 30], [560, 40, 260, 30]].forEach(([x, y, w, h]) => cloud(c, r, x, y, w, h));
   let g = c.createRadialGradient(SUN[0], SUN[1], 0, SUN[0], SUN[1], 320);
   g.addColorStop(0, "rgba(255,190,120,.55)"); g.addColorStop(.25, "rgba(240,140,70,.22)"); g.addColorStop(1, "rgba(240,140,70,0)");
   c.fillStyle = g; c.fillRect(SUN[0] - 320, SUN[1] - 320, 640, 640);
@@ -99,6 +98,17 @@ function build(W){
   c.globalCompositeOperation = "destination-out"; g = c.createLinearGradient(0, 0, 0, 90); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
   c.fillStyle = g; c.fillRect(0, 0, 1440, 90); c.globalCompositeOperation = "source-over";
  });
+
+ // nuvole su due livelli a parte: le alte più veloci, le basse più lente. Ogni nuvola è disegnata anche
+ // una larghezza prima e una dopo, così il livello si ripete senza giunte mentre scorre verso destra.
+ const clouds = [[[300, 70, 420, 46], [1180, 58, 380, 40], [560, 40, 260, 30]], [[760, 112, 520, 36], [140, 138, 300, 26], [1320, 128, 320, 30]]].map((list, li) => layer(c => {
+  list.forEach(([x, y, w, h], i) => { for (const dx of [-1440, 0, 1440]) cloud(c, rng(21 + li * 10 + i), x + dx, y, w, h); });
+  c.globalCompositeOperation = "destination-out"; const g = c.createLinearGradient(0, 0, 0, 90); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
+  c.fillStyle = g; c.fillRect(0, 0, 1440, 90); c.globalCompositeOperation = "source-over";
+ }));
+ // pale eoliche: [x, y del mozzo, lunghezza della pala, angolo di partenza, velocità]. Torre e mozzo stanno
+ // nel livello delle colline, le pale si disegnano a ogni frame.
+ const turb = [[640, 120, .3, .9], [730, 96, 1.1, 1.15], [1360, 84, .7, 1]].map(([x, th, rot, sp]) => [x, yMid(x) + 2 - th, th * .48, rot, sp, th]);
 
  const farL = layer(c => {
   c.beginPath(); c.moveTo(0, SH); for (let x = 0; x <= 1440; x += 4) c.lineTo(x, yFar(x)); c.lineTo(1440, SH); c.closePath();
@@ -129,11 +139,10 @@ function build(W){
   }
   c.strokeStyle = col;
   // pale eoliche
-  for (const [x, h, rot] of [[640, 120, .3], [730, 96, 1.1], [1360, 84, .7]]) {
-   const b = yMid(x) + 2;
+  for (const [x, hy, , , , h] of turb) {
+   const b = hy + h;
    c.beginPath(); c.moveTo(x - 3, b); c.lineTo(x - 1, b - h); c.lineTo(x + 1, b - h); c.lineTo(x + 3, b); c.fill();
    c.fillRect(x - 4, b - h - 3, 9, 5);
-   for (let i = 0; i < 3; i++) { const a = rot + i * TAU / 3; c.beginPath(); c.moveTo(x + Math.cos(a + 1.5) * 2, b - h + Math.sin(a + 1.5) * 2); c.lineTo(x + Math.cos(a) * h * .48, b - h + Math.sin(a) * h * .48); c.lineTo(x + Math.cos(a - 1.5) * 2, b - h + Math.sin(a - 1.5) * 2); c.fill(); }
   }
   // fabbrica con ciminiere e fumo
   const fb = yMid(890) + 4;
@@ -170,7 +179,7 @@ function build(W){
  const gc = document.createElement("canvas"); gc.width = gc.height = 160;
  { const c = gc.getContext("2d"), im = c.createImageData(160, 160), r = rng(61); for (let i = 0; i < im.data.length; i += 4) { const v = r() * 255 | 0; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 14; } c.putImageData(im, 0, 0); }
  GRAIN = ctx.createPattern(gc, "repeat");
- L = {sky, farL, midL, nearL, stuff: [], wall: null, tun: null};
+ L = {sky, clouds, turb, farL, midL, nearL, stuff: [], wall: null, tun: null};
 }
 
 // sottosuolo: mattonelle di terra alte TILE, preparate la prima volta che servono.
@@ -324,13 +333,15 @@ function hoodie(c, x, y, s, a){
 function shroom(c, g, x, y, s){
  c.fillStyle = "#b7b29a"; c.fillRect(x - 1.3 * s, y - 9 * s, 2.6 * s, 9 * s);
  c.fillStyle = "#d3e2bd"; c.beginPath(); c.ellipse(x, y - 9 * s, 6.5 * s, 4.6 * s, 0, PI, TAU); c.fill();
- const hl = g.createRadialGradient(x, y - 9 * s, 0, x, y - 9 * s, 36 * s); hl.addColorStop(0, "rgba(156,224,166,.34)"); hl.addColorStop(.35, "rgba(156,224,166,.12)"); hl.addColorStop(1, "rgba(156,224,166,0)");
+ const hl = g.createRadialGradient(x, y - 9 * s, 0, x, y - 9 * s, 36 * s); hl.addColorStop(0, "rgba(156,224,166,.42)"); hl.addColorStop(.35, "rgba(156,224,166,.15)"); hl.addColorStop(1, "rgba(156,224,166,0)");
  g.fillStyle = hl; g.fillRect(x - 36 * s, y - 45 * s, 72 * s, 72 * s);
  g.fillStyle = "rgba(205,240,205,.5)"; g.beginPath(); g.ellipse(x, y - 9 * s, 6.5 * s, 4.6 * s, 0, PI, TAU); g.fill();
 }
 // tratto di caverna: una cavità che attraversa la mattonella, con stalattiti e funghi sul fondo.
 // Sul livello della luce (g) vanno un chiarore verde tenue e il bordo, così si legge anche nel buio.
-function cave(c, g, r, k, y0){
+// I funghi si dividono tra due livelli di luce (g e g2), che pulsano ognuno col suo ritmo.
+function cave(c, g, g2, r, k, y0){
+ let sh = 0;
  const top = x => y0 - 105 * k + Math.sin(x * .008 + 1) * 24 * k + Math.sin(x * .031) * 9 * k;
  const bot = x => y0 + 105 * k + Math.sin(x * .006 + 2) * 20 * k + Math.sin(x * .027 + 4) * 8 * k;
  const path = q => { q.beginPath(); q.moveTo(0, top(0)); for (let x = 0; x <= EW + 20; x += 20) q.lineTo(x, top(x)); for (let x = EW + 20; x >= 0; x -= 20) q.lineTo(x, bot(x)); q.closePath(); };
@@ -347,7 +358,7 @@ function cave(c, g, r, k, y0){
  for (let i = 0, n = EW / 40 | 0; i < n; i++) { const x = r() * EW, w = (5 + r() * 9) * k, hh = (18 + r() * r() * 70) * k; if (r() < .6) spike(x, top(x) - 2, w, hh); else spike(x, bot(x) + 2, w, -hh * .6); }
  c.strokeStyle = "rgba(210,180,140,.12)"; c.lineWidth = 1.5; edge(c, bot);
  g.strokeStyle = "rgba(150,215,165,.2)"; g.lineWidth = 1.5; edge(g, bot); g.strokeStyle = "rgba(150,215,165,.09)"; edge(g, top);
- for (const f of [.03, .08, .2, .3, .42, .5, .62, .72, .84, .9, .96]) { const n = 3 + (r() * 4 | 0); for (let i = 0; i < n; i++) { const x = f * EW + (i - n / 2) * 15 * k + r() * 6; shroom(c, g, x, bot(x) + 1, (.8 + r() * 1.1) * k); } }
+ for (const f of [.03, .08, .2, .3, .42, .5, .62, .72, .84, .9, .96]) { const n = 3 + (r() * 4 | 0); for (let i = 0; i < n; i++) { const x = f * EW + (i - n / 2) * 15 * k + r() * 6; shroom(c, sh++ & 1 ? g2 : g, x, bot(x) + 1, (.8 + r() * 1.1) * k); } }
 }
 // imbocco di una galleria di miniera che sbuca dal bordo sinistro: puntelli di legno, lanterna, binario e minerale
 // nella parete. Sul livello della luce (g) va il chiarore della lanterna, così si vede anche nel buio.
@@ -441,8 +452,9 @@ function rootStrip(){
 // oggetti sepolti, su fondo trasparente. Torna la mattonella e, se serve, il livello della luce.
 function stuffTile(v){
  const [cv2, c] = mk1(EW, TILE), r = rng(71 + v * 13), k = Math.max(.6, Math.min(1.15, EW / 1100)), X = f => f * EW;
- let glow = null;
- if (v === 0 || v === 2) { const [gc, gx] = mk1(EW, TILE); glow = gc; mine(c, gx, r, k, v ? 500 : 640); }
+ // livelli di luce: [canvas, tipo]. 1 e 2 i funghi (pulsano piano, sfasati), 3 la lanterna della miniera (tremola)
+ const glows = [];
+ if (v === 0 || v === 2) { const [gc, gx] = mk1(EW, TILE); glows.push([gc, 3]); mine(c, gx, r, k, v ? 500 : 640); }
  if (v === 0) {
   faceMask(c, X(.055), 330, 1.05 * k, .5); dirt(c, r, X(.055) + 14 * k, 350, 60 * k, 24 * k, 5);
   chestPlate(c, X(.95), 600, k, -.3); dirt(c, r, X(.95), 630, 70 * k, 20 * k, 6);
@@ -464,8 +476,8 @@ function stuffTile(v){
   chestPlate(c, X(.45), 730, k, .5); faceMask(c, X(.945), 770, k, -.35);
  } else if (v === 3) {
   // la caverna, con i funghi che fanno luce
-  const [gc, gx] = mk1(EW, TILE); glow = gc;
-  cave(c, gx, r, k, 400);
+  const [ga, gxa] = mk1(EW, TILE), [gb, gxb] = mk1(EW, TILE); glows.push([ga, 1], [gb, 2]);
+  cave(c, gxa, gxb, r, k, 400);
   crate(c, X(.6), 150, .8 * k, -.2);
   inked(c, h => loose(c, X(.8), 190, 44 * k, -.4, 4.2 * k));
   mud(c, X(.34), 754, 170 * k, 44 * k);
@@ -481,7 +493,7 @@ function stuffTile(v){
   dirt(c, r, X(.56), 660, 300 * k, 110 * k, 34);
   faceMask(c, X(.945), 730, 1.05 * k, .3); gear(c, X(.4), 500, 1.1 * k);
  }
- return [cv2, glow];
+ return [cv2, glows];
 }
 // galleria della metro vista in sezione: un tratto lungo PWB che si ripete di fianco
 function tunnelLayer(){
@@ -518,20 +530,31 @@ function tunnelLayer(){
  c.fillStyle = "#2a2019"; for (let x = 6; x < w; x += 30.4) c.fillRect(x, 326, 14, 6);
  c.fillStyle = "#3d3a33"; c.fillRect(0, 320, w, 6); c.fillStyle = "#9a9383"; c.fillRect(0, 320, w, 1.5);
  c.fillStyle = "#26241f"; c.fillRect(0, 354, w, 14); c.fillStyle = "rgba(255,240,210,.05)"; c.fillRect(0, 354, w, 1);
- // neon al soffitto: le luci sui bordi si ripetono anche oltre, così il tratto combacia
- c.globalCompositeOperation = "lighter";
- c.save(); c.beginPath(); c.rect(0, Y0, w, 354 - Y0); c.clip();
- for (let x = -SPAN / 2; x < w + SPAN; x += SPAN) {
-  g = c.createRadialGradient(x, 124, 0, x, 124, 230); g.addColorStop(0, "rgba(255,232,180,.6)"); g.addColorStop(.35, "rgba(255,220,160,.24)"); g.addColorStop(1, "rgba(255,220,160,0)");
-  c.fillStyle = g; c.fillRect(x - 230, Y0, 460, 240);
-  c.save(); c.translate(x, 342); c.scale(1, .16);
-  g = c.createRadialGradient(0, 0, 0, 0, 0, 170); g.addColorStop(0, "rgba(255,225,170,.28)"); g.addColorStop(1, "rgba(255,225,170,0)");
-  c.fillStyle = g; c.beginPath(); c.arc(0, 0, 170, 0, TAU); c.fill(); c.restore();
- }
- c.restore();
- c.globalCompositeOperation = "source-over";
- for (let x = SPAN / 2; x < w; x += SPAN) { c.fillStyle = "#26241f"; c.fillRect(x - 38, 114, 76, 4); c.fillStyle = "#fff3d2"; c.fillRect(x - 32, 118, 64, 5); }
+ // plafoniere dei neon, spente: la luce la aggiunge draw a ogni frame con neonLayer, lampada per lampada
+ for (let x = SPAN / 2; x < w; x += SPAN) { c.fillStyle = "#26241f"; c.fillRect(x - 38, 114, 76, 4); c.fillStyle = "#4b473e"; c.fillRect(x - 32, 118, 64, 5); }
  return cv2;
+}
+// luce di un neon: alone sulla parete e riflesso a terra, da sommare alla galleria
+function neonLayer(){
+ const [cv2, c] = mk(460 * ST, 240 * ST); c.scale(ST, ST);
+ let g = c.createRadialGradient(230, 10, 0, 230, 10, 230); g.addColorStop(0, "rgba(255,232,180,.6)"); g.addColorStop(.35, "rgba(255,220,160,.24)"); g.addColorStop(1, "rgba(255,220,160,0)");
+ c.fillStyle = g; c.fillRect(0, 0, 460, 240);
+ c.translate(230, 228); c.scale(1, .16);
+ g = c.createRadialGradient(0, 0, 0, 0, 0, 170); g.addColorStop(0, "rgba(255,225,170,.28)"); g.addColorStop(1, "rgba(255,225,170,0)");
+ c.fillStyle = g; c.beginPath(); c.arc(0, 0, 170, 0, TAU); c.fill();
+ return cv2;
+}
+// numero a caso ma sempre uguale per la stessa coppia: serve a decidere quale neon sfarfalla e quando
+const hsh = (a, b) => { let t = Math.imul(a ^ 0x9E3779B9, 0x85EBCA6B) ^ Math.imul(b + 0x7F4A7C15, 0xC2B2AE35); t ^= t >>> 15; t = Math.imul(t, 0x2C1B3C6D); t ^= t >>> 12; return (t >>> 0) / 4294967296; };
+// luminosità del neon numero i al tempo t (secondi). Quasi sempre accesi: ogni 4 secondi qualcuno, a caso,
+// ha un momento di sfarfallio. Uno su cinque è messo peggio e lo fa più spesso.
+function neon(i, t){
+ const w = Math.floor(t / 4);
+ if (hsh(i, w) > ((i % 5 + 5) % 5 === 2 ? .5 : .13)) return 1;
+ const dt = t - w * 4 - hsh(i, w + 7919) * 2.6;
+ if (dt < 0 || dt > .45 + hsh(i, w + 31) * .9) return 1;
+ const f = hsh(i * 131 + w, Math.floor(t * 22));
+ return f < .42 ? .1 : f < .68 ? .5 : 1;
 }
 // trenino: carrello da lavoro con un vagone, muso a sinistra. Le ruote si disegnano a ogni frame.
 // kind cambia il carico: 0 casse e barili, 1 la cassa e i barili da spaccare, 2 una pila di casse.
@@ -727,7 +750,7 @@ function player(c, x, y, s, dir, o){
  c.restore();
 }
 
-let raf = 0, builtW = 0, ev = null, chase = null;
+let raf = 0, builtW = 0, ev = null, chase = null, dirty = true, slow = false, lastT = 0;
 function draw(){
  raf = 0;
  const W = innerWidth, H = innerHeight, y = scrollY;
@@ -735,14 +758,14 @@ function draw(){
  const cw = Math.round(W * D), ch = Math.round(H * D);
  if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
  ctx.setTransform(D, 0, 0, D, 0, 0);
- const calm = still.matches;
+ const calm = still.matches, tm = calm ? 0 : performance.now() / 1000;
  const ground = top.getBoundingClientRect().bottom + y;
  // il mondo parte più lento della pagina e poi la raggiunge: così la superficie resta sullo schermo
  // più a lungo e le schede le scorrono sopra
  const wy = calm ? y : y - 320 * (1 - Math.exp(-Math.max(0, y) / 450));
  const sh = SH * S, ox = W - DW, lay = f => ground - sh - wy * (calm ? 1 : f);
  const groundY = lay(1) + sh;
- let live = false;
+ let live = false, anim = false;
  if (intro) {
   const t = calm ? 0 : Math.min(y, 600), tf = t ? "translate3d(0," + (t * .32).toFixed(1) + "px,0)" : "", op = t ? Math.max(0, 1 - t / 380).toFixed(2) : "";
   if (intro.style.transform !== tf) { intro.style.transform = tf; intro.style.opacity = op; }
@@ -754,7 +777,18 @@ function draw(){
   g.addColorStop(0, "#121418"); g.addColorStop(.45, "#221f1f"); g.addColorStop(.78, "#4a3326"); g.addColorStop(1, "#9a5e33");
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, Math.min(H, groundY));
   const put = (img, f) => { const yy = lay(f); if (yy < H && yy + sh > 0) ctx.drawImage(img, ox, yy, DW, sh); };
-  put(L.sky, .12); put(L.farL, .3); put(L.midL, .55); put(L.nearL, 1);
+  const sy = lay(.12), my = lay(.55);
+  if (sy < H && sy + sh > 0) L.clouds.forEach((img, i) => { const dx = tm * (i ? 3.5 : 7) * S % DW; ctx.drawImage(img, ox + dx, sy, DW, sh); ctx.drawImage(img, ox + dx - DW, sy, DW, sh); });
+  put(L.sky, .12); put(L.farL, .3); put(L.midL, .55);
+  if (my < H && my + sh > 0) {
+   ctx.fillStyle = "#2a2520";
+   for (const [x, hy, len, rot, sp] of L.turb) {
+    const cx = ox + x * S, cy = my + hy * S, l = len * S, e = 2 * S;
+    for (let i = 0; i < 3; i++) { const a = rot + tm * sp + i * TAU / 3; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a + 1.5) * e, cy + Math.sin(a + 1.5) * e); ctx.lineTo(cx + Math.cos(a) * l, cy + Math.sin(a) * l); ctx.lineTo(cx + Math.cos(a - 1.5) * e, cy + Math.sin(a - 1.5) * e); ctx.fill(); }
+   }
+  }
+  put(L.nearL, 1);
+  anim = true;
  }
  if (groundY < H) {
   // sottoterra la parallasse è leggera: la parete di terra resta appena indietro,
@@ -767,7 +801,7 @@ function draw(){
   for (let k = Math.floor((eTop - base) / TILE); base + k * TILE < H; k++) tile(L.wall, base + k * TILE, TILE, k & 1);
   if (groundY + 240 > 0) ctx.drawImage(L.roots, 0, groundY, W, 240);
   const sb = Math.round(groundY + q * .05);
-  const each = fn => { for (let k = Math.max(0, Math.floor((eTop - sb) / TILE)); sb + k * TILE < H; k++) { const v = k ? 1 + (k + 1) % 4 : 0; fn(L.stuff[v] || (L.stuff[v] = stuffTile(v)), sb + k * TILE, k && ((k - 1) / 4 | 0) % 2); } };
+  const each = fn => { for (let k = Math.max(0, Math.floor((eTop - sb) / TILE)); sb + k * TILE < H; k++) { const v = k ? 1 + (k + 1) % 4 : 0; fn(L.stuff[v] || (L.stuff[v] = stuffTile(v)), sb + k * TILE, k && ((k - 1) / 4 | 0) % 2, k); } };
   each((t, ty, fl) => tile(t[0], ty, TILE, fl));
   // buio che cresce con la profondità e si chiude appena prima della galleria
   const tunH = TUNB * ST, tunY = (foot ? foot.getBoundingClientRect().top : 1e9) - tunH;
@@ -775,8 +809,13 @@ function draw(){
   const g = ctx.createLinearGradient(0, eTop, 0, H);
   for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, "rgba(5,4,3," + dark(eTop + (H - eTop) * i / 8).toFixed(3) + ")");
   ctx.fillStyle = g; ctx.fillRect(0, eTop, W, H - eTop);
-  // la luce dei funghi sta sopra il buio
-  ctx.globalCompositeOperation = "lighter"; each((t, ty, fl) => { if (t[1]) tile(t[1], ty, TILE, fl); }); ctx.globalCompositeOperation = "source-over";
+  // le luci stanno sopra il buio: i funghi pulsano piano, la lanterna della miniera tremola come una fiamma
+  ctx.globalCompositeOperation = "lighter";
+  each((t, ty, fl, k) => { for (const [img, kind] of t[1]) {
+   ctx.globalAlpha = calm ? 1 : kind === 3 ? Math.min(1, .8 + .12 * Math.sin(tm * 7.3 + k) + .07 * Math.sin(tm * 13.7 + 1) + .05 * Math.sin(tm * 23.1 + 2)) : .4 + .6 * (.5 + .5 * Math.sin(tm * (kind === 1 ? 1.5 : 1.05) + kind * 2.1 + k));
+   tile(img, ty, TILE, fl); anim = true;
+  } });
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
   ctx.restore();
   // il chiarore sopra la galleria comincia prima che la galleria entri nello schermo, così non scatta
   if (tunY - 420 < H && tunY + tunH > 0) {
@@ -790,6 +829,15 @@ function draw(){
    // la parete scorre di lato mentre scendi, come se la galleria ti portasse via
    const pw = PWB * ST, pan = calm ? 0 : y * .3;
    for (let x = -(pan % pw); x < W; x += pw) ctx.drawImage(L.tun, x, tunY, pw + 1, tunH);
+   // neon: ognuno ha il suo numero lungo la galleria, così sfarfallano uno alla volta e non tutti insieme
+   if (!L.neon) L.neon = neonLayer();
+   for (let i = Math.floor((pan / ST - 420) / 380); ; i++) {
+    const lx = (190 + i * 380) * ST - pan; if (lx - 230 * ST > W) break;
+    const a = calm ? 1 : neon(i, tm);
+    ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = a; ctx.drawImage(L.neon, lx - 230 * ST, tunY + 114 * ST, 460 * ST, 240 * ST);
+    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = .12 + .88 * a; ctx.fillStyle = "#fff3d2"; ctx.fillRect(lx - 32 * ST, tunY + 118 * ST, 64 * ST, 5 * ST);
+   }
+   ctx.globalAlpha = 1;
    // il trenino attraversa da destra a sinistra, poi una pausa e riparte. A ogni passaggio cambiano carico e scena:
    // 0 il giocatore che salta sul carico e l'agguato alla porta, 1 il barile spaccato con la pietra, 2 l'inseguimento,
    // 3 nessun treno: il nudo dell'inseguimento finisce la corsa da solo, 4 la pattuglia
@@ -906,10 +954,16 @@ function draw(){
   }
  }
  ctx.fillStyle = GRAIN; ctx.fillRect(0, 0, W, H);
- // con la galleria sullo schermo il trenino continua a muoversi; altrove si ridisegna solo allo scroll
- if (live) raf = requestAnimationFrame(draw);
+ // con la galleria sullo schermo si ridisegna a ogni frame per il trenino; con pale, nuvole, funghi o lanterne
+ // bastano circa 30 volte al secondo; dove non c'è niente che si muove, solo allo scroll
+ slow = !live;
+ if (live || (anim && !calm && !document.hidden)) raf = requestAnimationFrame(step);
 }
-const req = () => { if (!raf) raf = requestAnimationFrame(draw); };
+function step(t){
+ if (!dirty && slow && t - lastT < 30) { raf = requestAnimationFrame(step); return; }
+ dirty = false; lastT = t; draw();
+}
+const req = () => { dirty = true; if (!raf) raf = requestAnimationFrame(step); };
 addEventListener("scroll", req, {passive:true});
 addEventListener("resize", req);
 document.addEventListener("visibilitychange", req);
