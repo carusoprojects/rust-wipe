@@ -46,7 +46,10 @@ Ricordarsi di **non** committare `public/data.json`: in produzione arriva dal re
 ## Stile del sito
 
 Look da server browser di Rust: fondo scuro rugginoso `#1b1a16`, pannelli `#25231e`, testo color sabbia `#ece4d6`, rosso Rust `#cd412b` per il prossimo wipe, verde muschio `#93b04a` per le conferme, ambra `#d9a441` per avvisi. Font Roboto Condensed (Roboto Mono solo per il comando `client.connect`). Deve restare semplice da usare (richiesta esplicita di Simone) e funzionare bene sul telefono.
-Simone vuole il sito il più pulito possibile: pochi dettagli, niente decorazioni, testi corti. Il rosso pieno sta solo nel pannello del conto alla rovescia; i filtri stanno chiusi dietro il pulsante "Filtri".
+Simone vuole il sito pulito (pochi dettagli, testi corti) ma accattivante, perché è pubblico. Lo sfondo è un `<canvas id="world">` fisso disegnato dallo script in fondo a `index.html`: in cima la superficie dell'isola al tramonto con parallasse (montagne, tralicci con cavi, pale eoliche, fabbrica, torre radio con luce rossa, pini), scendendo la terra e poi una galleria della metro in prospettiva (piastrelle, binari, neon) in cui si avanza scorrendo la lista. Disegno originale, niente immagini di Facepunch. Con "riduci movimento" resta fermo. Costa circa 2 ms a frame (la galleria si disegna su un canvas a risoluzione ridotta, 0,55 sul telefono): tenerlo leggero (niente animazioni continue, si ridisegna solo allo scroll). Il rosso pieno sta solo nel pannello del conto alla rovescia; il pallino rosso segna il prossimo orario nella timeline. I filtri stanno chiusi dietro il pulsante "Filtri".
+
+Anteprima social e icona: `public/og.png` (1200×630) e `public/icon.png` (180×180) si generano da `scripts/share/og.html` e `icon.html` con Chrome headless:
+`chrome --headless=new --hide-scrollbars --virtual-time-budget=6000 --window-size=1200,630 --screenshot=public/og.png file:///.../scripts/share/og.html`. Se cambi il paesaggio in `index.html`, copialo anche in `og.html`.
 
 ## Idee aperte
 
