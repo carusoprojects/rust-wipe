@@ -1,11 +1,11 @@
 # Wipe Rust EU
 
 Sito che mostra i prossimi wipe dei server Rust europei, con orari italiani: solo, duo, trio, quad e gruppi grandi.
-Si aggiorna da solo ogni 30 minuti.
+Si aggiorna da solo ogni 15 minuti.
 
 ## Come funziona
 
-1. Ogni 30 minuti GitHub Actions esegue `scripts/update.mjs`.
+1. Ogni 15 minuti GitHub Actions esegue `scripts/update.mjs`. Ogni giro, alla fine, aspetta e avvia il successivo, perché l'orario pianificato di GitHub salta molti giri.
 2. Lo script legge da Steam la lista ufficiale dei server Rust e tiene quelli in Europa che hanno giocatori.
 3. Ogni server comunica l'ora del suo ultimo wipe. Lo script la salva nello storico e da lì stima il prossimo wipe.
 4. I dati (`data.json` e `history.json`) finiscono sul branch `data`, che viene sovrascritto a ogni giro.
@@ -47,6 +47,7 @@ Il terzo valore opzionale è il fuso orario (`"Europe/London"`, `"UTC"`); se man
 ## Se qualcosa non va
 
 - **Il sito dice che i dati sono fermi**: controlla in **Actions** che il job sia verde. Se è rosso, apri l'ultimo giro e leggi l'errore (di solito è la chiave Steam).
+- **Vuoi fermare gli aggiornamenti**: in **Actions** annulla il giro in corso. Per farli ripartire, **Run workflow**.
 - **GitHub sospende i job pianificati** nei repo senza attività per 60 giorni: ti arriva una mail, basta riattivarli da **Actions**.
 
 ## Provare in locale

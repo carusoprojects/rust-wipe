@@ -3,7 +3,8 @@
 // 2. Tiene solo quelli in Europa che hanno giocatori (o che si seguono già).
 // 3. Registra l'ora di ogni wipe (tag "born" del server) in history.json.
 // 4. Chiede a ogni server le sue regole pubbliche (A2S_RULES) per avere sito e immagine della mappa.
-// 5. Stima il prossimo wipe e scrive data.json per il sito.
+//    Dalla descrizione legge anche giorno e ora del wipe, quando il server li dichiara.
+// 5. Stima il prossimo wipe, conta quante volte la stima è stata rispettata e scrive data.json per il sito.
 //
 // Uso: STEAM_API_KEY=... node scripts/update.mjs <cartella-output>
 // Test: MOCK_FILE=servers.json NOW=2026-12-07T03:00:00Z node scripts/update.mjs out
@@ -128,30 +129,35 @@ function cluster(borns) {
   return slots.map(({ wd, m, list }) => ({ wd, m, n: list.length }));
 }
 
-function predict(name, wipes, tags, known) {
+// now: il momento in cui si fa la stima (di solito adesso; accuracy la rifà nel passato).
+// days: giorni del wipe letti dalla descrizione, usati se il nome non ne dice.
+function predict(name, wipes, tags, known, now = NOW, days = []) {
   const borns = wipes.map(w => w[0]);
   const last = borns.at(-1);
-  const after = Math.max((last || 0) + 12 * H, NOW - 3 * H);
-  const force = nextForce(NOW - 3 * H);
+  const after = Math.max((last || 0) + 12 * H, now - 3 * H);
+  const force = nextForce(now - 3 * H);
   let nw = null, cf = null, sl = [];
 
   if (known) {
     sl = known.slots;
     nw = nextSlot(sl, after);
+    // "Next wipe: 13/12 17:00 CET": se il server dice la data, vale quella
+    if (known.next > now - 3 * H) nw = known.next;
     cf = 'dichiarato';
   } else if (last) {
-    const recent = borns.filter(b => b > NOW - 60 * D);
+    const recent = borns.filter(b => b > now - 60 * D);
     const ints = recent.slice(1).map((b, i) => b - recent[i]);
     const med = median(ints);
-    const normal = borns.filter(b => !isForce(b) && b > NOW - 35 * D);
+    const normal = borns.filter(b => !isForce(b) && b > now - 35 * D);
     const hint = nameDays(name);
+    if (!hint.length) hint.push(...days);
 
     if (med !== null && med > 20 * D) {
       nw = force; cf = 'mensile';
     } else if (med !== null && med > 8.5 * D) {
       const step = Math.round(med / (7 * D)) * 7 * D;
       nw = last + step;
-      while (nw < NOW - 3 * H) nw += step;
+      while (nw < now - 3 * H) nw += step;
       cf = 'storico';
       sl = cluster(normal.slice(-1));
     } else if (normal.length) {
@@ -180,6 +186,152 @@ function predict(name, wipes, tags, known) {
     return [p.wd, p.h * 60 + p.mi];
   });
   return { nw, cf, sl: slRome };
+}
+
+// Puntualità: per ognuno degli ultimi wipe visti (force wipe esclusi) si rifà la stima come appariva sul sito
+// subito dopo il wipe precedente, e si guarda se quello vero è arrivato entro 45 minuti dall'orario indicato.
+// Torna [rispettati, contati], o null se non c'è ancora niente da contare.
+const TOL = 45 * MIN;
+function accuracy(name, wipes, tags, known, days) {
+  let hit = 0, tot = 0;
+  for (let i = Math.max(1, wipes.length - 6); i < wipes.length; i++) {
+    const b = wipes[i][0];
+    if (isForce(b)) continue;
+    const p = predict(name, wipes.slice(0, i), tags, known && { ...known, next: 0 }, wipes[i - 1][0] + 12 * H + MIN, days);
+    if (!p.nw || p.cf === 'force' || p.cf === 'mensile') continue;
+    tot++;
+    if (Math.abs(p.nw - b) <= TOL) hit++;
+  }
+  return tot ? [hit, tot] : null;
+}
+
+/* ---------- orario dichiarato nella descrizione del server ---------- */
+// La descrizione la scrive chi gestisce il server e arriva con A2S_RULES (description_0, description_1...).
+// Si leggono solo le righe che parlano del wipe della mappa e che dicono un giorno della settimana:
+// "Map wipes every Monday 14:00 CET", "Вайп карты каждую субботу в 13:00 (мск)", "Mondays @ 3PM UK / 4PM CET".
+// Wipe mensili, ogni due settimane o dei soli progetti non interessano: li gestisce già la stima.
+const DAY_WORDS = [
+  [/\b(sundays?|sonntags?|domingos?|dimanche)\b|воскресень/i, 0],
+  [/\b(mondays?|montags?|lunes|lundi)\b|понедельник/i, 1],
+  [/\b(tuesdays?|dienstags?|martes|mardi)\b|вторник/i, 2],
+  [/\b(wednesdays?|mittwochs?|mi[eé]rcoles|mercredi)\b|(^|[^\p{L}])сред[ауеыо]/iu, 3],
+  [/\b(thursdays?|donnerstags?|jueves|jeudi)\b|четверг/i, 4],
+  [/\b(fridays?|freitags?|viernes|vendredi)\b|пятниц/i, 5],
+  [/\b(saturdays?|samstags?|s[aá]bados?|samedi)\b|суббот/i, 6],
+];
+const lineDays = s => [...new Set([...nameDays(s), ...DAY_WORDS.filter(([rx]) => rx.test(s)).map(x => x[1])])];
+// fuso scritto vicino all'ora. GMT lo si legge come ora di Londra: chi lo scrive di solito intende quella.
+function tzOf(s) {
+  s = s.toLowerCase();
+  const o = s.match(/\b(?:utc|gmt)\s*([+-])\s*(\d{1,2})\b/);
+  if (o) return +o[2] ? 'Etc/GMT' + (o[1] === '+' ? '-' : '+') + +o[2] : 'UTC';
+  if (/\b(cet|cest|mez|mesz|berlin|german|paris|amsterdam|madrid|warsaw|stockholm)\b/.test(s)) return 'Europe/Berlin';
+  if (/\b(bst|uk|london|british|gmt)\b/.test(s)) return 'Europe/London';
+  if (/\butc\b/.test(s)) return 'UTC';
+  if (/\b(msk|moscow)\b|мск|москв/.test(s)) return 'Europe/Moscow';
+  if (/\b(est|edt|eastern)\b/.test(s)) return 'America/New_York';
+  if (/\b(pst|pdt|pacific)\b/.test(s)) return 'America/Los_Angeles';
+  if (/\b(cst|cdt)\b/.test(s)) return 'America/Chicago';
+  if (/\b(eet|eest|helsinki|kyiv|kiev)\b/.test(s)) return 'Europe/Helsinki';
+  if (/\b(trt|istanbul|turkey)\b|türkiye/.test(s)) return 'Europe/Istanbul';
+  return '';
+}
+// ore scritte nella riga: [minuti dalla mezzanotte, fuso o '']. Servono i minuti ("14:00") o am/pm ("3PM"),
+// così date come 07.12, moltiplicatori e limiti di squadra non vengono presi per orari.
+function lineTimes(s) {
+  const out = [];
+  for (const m of s.matchAll(/(?<![\d:.\/])(\d{1,2})(?::(\d{2}))?\s*(am|pm)?(?![\d\/]|\.\d)/gi)) {
+    if (m[2] === undefined && !m[3]) continue;
+    let hh = +m[1]; const mi = +(m[2] || 0), ap = (m[3] || '').toLowerCase();
+    if (mi > 59 || hh > 23 || (ap && (hh < 1 || hh > 12))) continue;
+    if (ap) hh = hh % 12 + (ap === 'pm' ? 12 : 0);
+    out.push([hh * 60 + mi, tzOf(s.slice(m.index + m[0].length).match(/^[^\d|,;]{0,18}/)[0].split('/')[0])]);
+  }
+  return out;
+}
+// Torna { slots: [[giorno, minuti, fuso o '', tipo 'f' | 'm' | '']], days: [giorni senza ora], next: epoch ms di "next wipe" o 0, bp: regola sui progetti }
+export function declared(desc, now = NOW) {
+  // Gli a capo arrivano scritti per esteso (barra rovesciata e n), a volte resta solo la n attaccata alla parola dopo.
+  // Si divide anche a fine frase, così giorno e ora di frasi diverse non si mescolano.
+  const lines = String(desc || '').replace(/\x5c[nrt]/g, '\n').replace(/(?<=[.!?:)])n(?=[\p{Lu}•➣—-])|n(?=[•➣])/gu, '\n').split(/[\n\r]+|(?<=[.!?])\s+/).map(x => x.trim()).filter(Boolean);
+  const slots = [], days = new Set();
+  let next = 0, head = 0;
+  for (const line of lines) {
+    const wipe = /wipe|вайп/i.test(line);
+    // sotto un titolo come "Wipe Schedule:" contano le due righe dopo, se parlano della mappa
+    const sub = !wipe && head > 0 && /\bmap\b|карт/i.test(line);
+    head = wipe ? 2 : head - 1;
+    if (!wipe && !sub) continue;
+    const nx = line.match(/next\s*(?:full\s*|map\s*)?wipe\D{0,12}(\d{1,2})[\/.](\d{1,2})(?:[\/.]\d{2,4})?\D{0,6}(\d{1,2}):(\d{2})(.{0,12})/i);
+    if (nx) {
+      const tz = tzOf(nx[5]);
+      let [d, mo] = [+nx[1], +nx[2]];
+      if (mo > 12 && d <= 12) [d, mo] = [mo, d];
+      if (tz && mo >= 1 && mo <= 12 && d >= 1 && d <= 31 && +nx[3] < 24 && +nx[4] < 60) {
+        const y = parts(now, tz).y;
+        const t = [y, y + 1].map(yy => at(yy, mo, d, +nx[3], +nx[4], tz)).find(t => t > now - D && t < now + 60 * D);
+        if (t) { next = t; const p = parts(t, tz); slots.push([p.wd, p.h * 60 + p.mi, tz, lineType(line.slice(nx.index))]); }
+      }
+      continue;
+    }
+    if (/\bmonth|\b1st\b|\bfirst\b|bi-?weekly|every (2|two|other)\b|fortnight|месяц|перв|кажд\S* (2|две|два)|2 недел/i.test(line)) continue;
+    if ((/\b(bps?|blueprints?|recipes?)\b|чертеж|рецепт/i.test(line)) && !/\bmap\b|карт|full|глобал/i.test(line)) continue;
+    const ds = lineDays(line);
+    if (!ds.length) continue;
+    const ts = lineTimes(line);
+    if (!ts.length) { for (const d of ds) days.add(d); continue; }
+    let [m, tz] = ts.find(t => t[1]) || ts[0];
+    if (!tz) tz = tzOf(line) || (/[Ѐ-ӿ]/.test(line) ? 'ru' : '');
+    for (const d of ds) if (!slots.some(s => s[0] === d && s[1] === m && s[2] === tz)) slots.push([d, m, tz, lineType(line)]);
+  }
+  for (const s of slots) days.delete(s[0]);
+  return { slots: slots.slice(0, 7), days: [...days], next, bp: bpPolicy(lines.join('\n')) };
+}
+// Quello che la descrizione dichiara, pronto per predict come i server di known.json. Se il fuso non è scritto
+// si prova con quelli più comuni e si tiene quello che combacia con un wipe già visto. Se i wipe visti
+// (force wipe esclusi) non combaciano con nessun orario dichiarato, la descrizione non si usa: vale lo storico.
+function fromDesc(h) {
+  if (!h.ds?.length) return null;
+  const normal = h.w.map(w => w[0]).filter(b => !isForce(b) && b > NOW - 35 * D);
+  const fits = (wd, m, tz) => normal.some(b => { const p = parts(b, tz); return p.wd === wd && Math.abs(p.h * 60 + p.mi - m) * MIN <= TOL; });
+  const slots = [], seen = new Set();
+  for (const [wd, m, z, ty] of h.ds) {
+    const tz = z && z !== 'ru' ? z : (z ? ['Europe/Moscow', 'Europe/Berlin', 'Europe/London', 'UTC'] : ['Europe/Berlin', 'Europe/London', 'UTC', 'Europe/Moscow']).find(t => fits(wd, m, t)) || (z && !normal.length ? 'Europe/Moscow' : '');
+    if (!tz) continue;
+    // "17:00 МСК / 14:00 UTC" è lo stesso momento scritto due volte: se ne tiene uno
+    const k = nextSlot([{ wd, m, tz }], NOW) % (7 * D);
+    if (!seen.has(k)) { seen.add(k); slots.push({ wd, m, tz, ty: ty || '' }); }
+  }
+  if (!slots.length || (normal.length && !slots.some(s => fits(s.wd, s.m, s.tz)))) return null;
+  return { slots, next: h.dn || 0, note: null };
+}
+
+/* ---------- tipo di wipe: full wipe o solo mappa ---------- */
+// Steam non lo dice. Lo si ricava da quello che il server scrive sui progetti (BP) nel nome o nella descrizione:
+// 'n' non si azzerano mai, 'f' si azzerano al force wipe (una volta al mese), 'x' non ci sono (tutto sbloccato),
+// 'o' hanno un calendario loro che non sappiamo seguire, null non lo dice.
+export function bpPolicy(text) {
+  const s = String(text || '');
+  if (/no\s*-?\s*(?:bp|blueprint)s?\s*-?\s*wipes?|(?:\bbp'?s?|\bblueprints?)\s*(?:wipes?|schedule)?\s*[:@–-]?\s*(?:will\s+)?(?:never|none)\b|(?:\bbp'?s?|\bblueprints?)\s+(?:will\s+)?never\s+wipe|(?:\bbp'?s?|\bblueprints?)\s+(?:are\s+|will\s+be\s+)?(?:kept|saved|persist|stay)|без вайпа чертеж|чертежи не вайп/i.test(s)) return 'n';
+  if (/\bno\s*-?\s*(?:bp'?s|blueprints)\b|\bnobps?\b|\ball\s+(?:bp'?s|blueprints)\s+(?:are\s+)?unlocked|без чертеж/i.test(s)) return 'x';
+  if (/(?:\bbp'?s?\b|\bblueprints?\b|\brecetas\b|\brecipes?\b)[^.\n]{0,40}(?:month|force|facepunch|first thursday|mensual|aylık)|wipes all blueprints|\bmap\s*(?:&|and|\+)\s*bp/i.test(s)) return 'f';
+  if (/(?:\bbp'?s?|\bblueprints?)\s*wipes?|wipes?\s+blueprints|вайп\s+чертеж/i.test(s)) return 'o';
+  return null;
+}
+// Il tipo scritto su una riga della descrizione: "Fullwipes every Thursday" o "Map wipes every Monday"
+const lineType = s => /full\s*-?wipe|global\s*wipe|глобальн/i.test(s) ? 'f' : /map\s*-?wipes?|вайп\S*\s+карт/i.test(s) ? 'm' : '';
+// Tipo del wipe che cade al momento t: 'f' full (mappa e progetti), 'm' solo mappa, null se non si sa.
+// Vale prima lo slot dichiarato con il suo tipo, poi la regola sui progetti.
+function wipeType(t, kd, bp) {
+  if (!t) return null;
+  const slots = kd?.slots || [];
+  const sl = slots.find(s => { if (!s.ty || s.m == null) return false; const p = parts(t, s.tz); return p.wd === s.wd && Math.abs(p.h * 60 + p.mi - s.m) * MIN <= TOL; });
+  if (sl?.ty === 'f') return 'f';
+  // "map wipe" da solo non basta: è map wipe davvero solo se lo stesso server dichiara anche un full wipe a parte
+  if (sl?.ty === 'm' && slots.some(s => s.ty === 'f')) return 'm';
+  if (bp === 'n') return 'm';
+  if (bp === 'f') return isForce(t) ? 'f' : 'm';
+  return null;
 }
 
 /* ---------- Steam ---------- */
@@ -287,8 +439,8 @@ async function main() {
   hist.v = 1; hist.s ||= {}; hist.geo ||= {};
   const known = JSON.parse(await readFile(path.join(HERE, 'known.json'), 'utf8')).map(k => ({
     rx: new RegExp(k.rx, 'i'),
-    slots: k.slots.map(([wd, hm, tz]) => ({ wd, m: +hm.slice(0, 2) * 60 + +hm.slice(3, 5), tz: tz || 'Europe/Rome' })),
-    note: k.note || null,
+    slots: k.slots.map(([wd, hm, tz]) => ({ wd, m: +hm.slice(0, 2) * 60 + +hm.slice(3, 5), tz: tz || 'Europe/Rome', ty: k.types?.[wd] || '' })),
+    note: k.note || null, bp: k.bp || null,
   }));
 
   const raw = await loadServers();
@@ -349,7 +501,15 @@ async function main() {
     for (let i = 0; i < todo.length; i += 25) {
       await Promise.all(todo.slice(i, i + 25).map(async s => {
         const h = hist.s[s.key], r = await a2sRules(s.ip, s.qp);
-        if (r) { h.u = webUrl(r.url); h.mi = webUrl(r.map_image_url); h.ut = NOW; }
+        if (r) {
+          h.u = webUrl(r.url); h.mi = webUrl(r.map_image_url); h.ut = NOW;
+          const sz = Math.round(+r['world.size']); if (sz >= 1000 && sz <= 8000) h.sz = sz; else delete h.sz;
+          // giorno e ora del wipe, se la descrizione li dichiara: ds orari, dd soli giorni, dn data del prossimo
+          const dec = declared(Object.keys(r).filter(k => /^description_\d+$/.test(k)).sort((a, b) => a.slice(12) - b.slice(12)).map(k => r[k]).join(''));
+          for (const [k, v] of [['ds', dec.slots], ['dd', dec.days]]) if (v.length) h[k] = v; else delete h[k];
+          if (dec.next) h.dn = dec.next; else delete h.dn;
+          if (dec.bp) h.bp = dec.bp; else delete h.bp;
+        }
         else h.ut = Math.max(NOW - 3 * H, Math.min(s.t.born || 0, NOW));
       }));
     }
@@ -366,14 +526,22 @@ async function main() {
     // duo e trio entrano con almeno un giocatore; gli altri gruppi sono molti di più
     // e entrano solo se arrivano ad almeno 5
     if (!k && Math.max(s.players, peakNow, ex || 0) < (s.t.ts === 2 || s.t.ts === 3 ? 1 : 5)) continue;
-    const p = predict(s.name, h.w, s.t, k);
+    // orario dichiarato: prima known.json, poi quello che il server scrive nella sua descrizione
+    const kd = k || fromDesc(h);
+    const p = predict(s.name, h.w, s.t, kd, NOW, h.dd);
+    // progetti: vale prima il nome, poi known.json, poi la descrizione
+    const pols = [bpPolicy(s.name), k?.bp, h.bp], bp = pols.find(x => x && x !== 'o') || (pols.includes('o') ? 'o' : null);
+    // nel nome "FULLWIPED 06.12" dice che l'ultimo è stato un full wipe
+    const lt = /full\s*-?wiped/i.test(s.name) ? 'f' : wipeType(s.t.born, kd, bp);
     out.push({
       n: s.name, c: s.key, cc: country(s.ip), g: s.t.ts || 0, r: rateOf(s.name), md: s.t.modded ? 1 : 0,
       p: s.players, m: s.max, q: s.t.qp || 0,
       lw: s.t.born ? Math.round(s.t.born / 1000) : null,
       nw: p.nw ? Math.round(p.nw / 1000) : null, cf: p.cf, sl: p.sl,
-      ex, pk: peakNow, nh: h.w.length, no: k?.note || null,
-      w: h.u || null, mp: h.mi || null,
+      ex, pk: peakNow, nh: h.w.length, no: k?.note || null, ac: accuracy(s.name, h.w, s.t, kd, h.dd),
+      w: h.u || null, mp: h.mi || null, ms: h.sz || null,
+      wt: wipeType(p.nw, kd, bp), lt, bp: bp === 'o' ? null : bp,
+      hw: h.w.length > 1 ? h.w.slice(-5, -1).map(w => Math.round(w[0] / 1000)).reverse() : null,
     });
   }
   out.sort((a, b) => (a.nw ?? 9e12) - (b.nw ?? 9e12) || b.p - a.p);
@@ -384,4 +552,5 @@ async function main() {
   console.log('Scritti', out.length, 'server in data.json');
 }
 
-main().catch(e => { console.error('ERRORE:', e.message); process.exit(1); });
+// parte solo se lanciato da riga di comando: così le funzioni si possono importare per provarle
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch(e => { console.error('ERRORE:', e.message); process.exit(1); });

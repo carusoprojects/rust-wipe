@@ -1,12 +1,16 @@
 name: Aggiorna dati wipe
 
 on:
+  # Il cron di GitHub salta molti giri (il 7 dicembre 2026 ne ha fatto partire 1 su 34),
+  # quindi ogni giro alla fine aspetta il quarto d'ora e avvia il successivo.
+  # Il cron resta solo per far ripartire la catena se si ferma.
   schedule:
-    - cron: "7,37 * * * *"
+    - cron: "52 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: update-data
@@ -15,7 +19,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
 
@@ -30,6 +34,7 @@ jobs:
           else
             echo "ok=1" >> "$GITHUB_OUTPUT"
           fi
+          echo "start=$(date +%s)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@v4
         if: steps.key.outputs.ok == '1'
@@ -49,6 +54,7 @@ jobs:
 
       - name: Aggiorna i dati
         if: steps.key.outputs.ok == '1'
+        timeout-minutes: 14
         env:
           STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
         run: node scripts/update.mjs out
@@ -65,3 +71,14 @@ jobs:
           git add data.json history.json
           git commit -q -m "Dati $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+
+      # Per fermare la catena: annulla il giro in corso dalla pagina Actions.
+      - name: Aspetta il quarto d'ora e avvia il prossimo giro
+        if: ${{ !cancelled() && steps.key.outputs.ok == '1' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          START: ${{ steps.key.outputs.start }}
+        run: |
+          wait=$(( START + 900 - $(date +%s) ))
+          if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
+          gh workflow run update.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"

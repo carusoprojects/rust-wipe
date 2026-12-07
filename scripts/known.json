@@ -1,7 +1,7 @@
 [
   { "rx": "RustForNoobs.*Mondays", "slots": [[1, "17:00", "Europe/London"]], "note": "Mappa ogni lunedì, BP il lunedì dopo il force wipe" },
-  { "rx": "Rusticated.*Trio.*Monday", "slots": [[1, "14:00", "Europe/London"]], "note": "Mappa ogni lunedì, BP solo al force wipe" },
-  { "rx": "Rustafied.*Trio.*Monday", "slots": [[1, "15:00", "Europe/London"]], "note": "Mappa ogni lunedì, BP solo al force wipe" },
+  { "rx": "Rusticated.*Trio.*Monday", "slots": [[1, "14:00", "Europe/London"]], "note": "Mappa ogni lunedì, BP solo al force wipe", "bp": "f" },
+  { "rx": "Rustafied.*Trio.*Monday", "slots": [[1, "15:00", "Europe/London"]], "note": "Mappa ogni lunedì, BP solo al force wipe", "bp": "f" },
   { "rx": "MIRAGE RUST.*MONDAY", "slots": [[1, "14:00", "UTC"]], "note": "Mappa ogni lunedì, BP ogni due settimane" },
-  { "rx": "SURVIVORS\\.GG\\s*\\[\\s*2x Solo/Duo\\s*\\]", "slots": [[2, "14:00"], [6, "17:00"]], "note": "Martedì solo mappa, sabato wipe completo" }
+  { "rx": "SURVIVORS\\.GG\\s*\\[\\s*2x Solo/Duo\\s*\\]", "slots": [[2, "14:00"], [6, "17:00"]], "note": "Martedì solo mappa, sabato wipe completo", "types": { "2": "m", "6": "f" } }
 ]
