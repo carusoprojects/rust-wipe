@@ -19,11 +19,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Controlla la chiave Steam
+        id: key
+        env:
+          STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
+        run: |
+          if [ -z "$STEAM_API_KEY" ]; then
+            echo "::warning::Manca il secret STEAM_API_KEY: aggiungilo in Settings > Secrets and variables > Actions (vedi README)"
+            echo "ok=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=1" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-node@v4
+        if: steps.key.outputs.ok == '1'
         with:
           node-version: 20
 
       - name: Recupera lo storico dal branch data
+        if: steps.key.outputs.ok == '1'
         run: |
           mkdir -p out
           if git fetch --depth=1 origin data:refs/remotes/origin/data 2>/dev/null; then
@@ -34,11 +48,13 @@ jobs:
           fi
 
       - name: Aggiorna i dati
+        if: steps.key.outputs.ok == '1'
         env:
           STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
         run: node scripts/update.mjs out
 
       - name: Pubblica sul branch data
+        if: steps.key.outputs.ok == '1'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
