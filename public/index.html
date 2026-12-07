@@ -9,154 +9,214 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23cd412b'/%3E%3Cpath d='M9 22V10h7.5a4 4 0 0 1 0 8H13m3 0 4 4' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;600&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday: a tool two friends open before every wipe
-   IDEA the Rust server browser: dark rusted panels, condensed lettering, red and moss green
-   PICTURE the next wipe on a red field with a live countdown, then the day's list with hanging times
-   COLOUR rust-black ground, tan ink, Rust red for what's next, moss green for "connect"
-   TYPE Roboto Condensed 800 display + Roboto Condensed 400 text
-   LAYOUT header + next-wipe card, day tabs, filters, list; phone: everything stacks, tabs scroll */
-:root{color-scheme:dark;--bg:#1b1a16;--panel:#25231e;--panel2:#2e2b25;--line:#3b382f;--ink:#ece4d6;--mute:#a99f8f;--red:#cd412b;--green:#93b04a;--amber:#d9a441}
+/* Calendario dei wipe Rust EU duo e trio. Scuro e asciutto, un solo colore forte:
+   il rosso del conto alla rovescia. Il resto resta neutro. */
+:root{color-scheme:dark;--bg:#1b1a16;--panel:#25231e;--panel2:#2e2b25;--sunk:#14130f;--line:#3b382f;--line2:#4a463d;--ink:#ece4d6;--mute:#a99f8f;--dim:#6f675a;--red:#cd412b;--green:#93b04a;--amber:#d9a441;--mono:"Roboto Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.5 "Roboto Condensed",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
-.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
-h1,h2,h3{font-weight:800;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
-button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3{font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+button,input{font:inherit;color:inherit}
 button{cursor:pointer}
+svg{flex:none}
 :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .nw{white-space:nowrap}
-code{font:600 15px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.9 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.8 3 1.1-6.4-4.6-4.5 6.4-.9z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+ <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+</svg>
+
 <style>
-.top{background:linear-gradient(180deg,#2b1913,var(--bg));padding:clamp(22px,4vw,44px) 0 18px}
-.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 24px;margin-bottom:18px}
-.head h1{font-size:clamp(34px,5.4vw,50px)}
-.head p{margin:6px 0 0;color:var(--mute);font-size:17px}
-.stat{font-size:15px;color:var(--mute);padding:6px 12px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}
-.stat.old{color:var(--amber);border-color:var(--amber)}
-.next{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.nx{padding:20px 22px}
-.lab{color:var(--mute);font-size:15px;margin:0 0 6px}
-.nx h2{font-size:clamp(24px,3.2vw,34px);overflow-wrap:anywhere}
-.meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 14px}
-.cd{background:var(--red);color:#fff4ea;padding:20px 22px;display:flex;flex-direction:column;justify-content:center}
-.cd .lab{color:#ffd9cc}
-.big{font-weight:800;font-size:clamp(48px,7.5vw,80px);line-height:.95;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.cd small{display:block;margin-top:10px;font-size:16px;color:#ffe4da}
-.msg{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px 22px}
-.msg h2{font-size:24px;margin-bottom:6px}
-.msg p{margin:0;color:var(--mute)}
-@media(max-width:700px){.next{grid-template-columns:1fr}.cd{order:-1}}
+.top{padding:28px 0 24px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:40px;height:40px}
+.brand h1{font-size:30px;line-height:1}
+.brand p{margin-top:4px;color:var(--mute);font-size:15px;line-height:1.3}
+.status{text-align:right;font-size:14px;line-height:1.5;color:var(--mute)}
+.status .old{color:var(--amber)}
+.next{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.nx{padding:24px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.lab{color:var(--mute);font-size:14px}
+.nx h2{font-size:28px;overflow-wrap:anywhere}
+.nx .meta b{color:var(--ink);font-weight:600}
+.nx .cmd{max-width:none;margin:0}
+.cd{background:var(--red);color:#fff4ea;padding:24px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.cd .lab{color:#ffe4da}
+.big{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px;line-height:1;font-variant-numeric:tabular-nums}
+.big span{display:inline-flex;align-items:baseline;gap:4px}
+.big b{font-size:72px;font-weight:600;letter-spacing:-.01em}
+.big small{font-size:17px;color:#ffe4da}
+.msg{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px}
+.msg h2{font-size:22px}
+.msg p{margin-top:8px;color:var(--mute)}
+@media(max-width:760px){
+ .top{padding:20px 0}
+ .head{margin-bottom:20px}
+ .status{text-align:left}
+ .next{grid-template-columns:1fr}
+ .cd{order:-1;padding:20px}
+ .nx{padding:20px}
+ .nx h2{font-size:24px}
+ .big{gap:4px 16px}
+ .big b{font-size:48px}
+ .big small{font-size:15px}
+}
 </style>
 <header class="top">
  <div class="wrap">
   <div class="head">
-   <div>
-    <h1>Wipe Rust EU</h1>
-    <p>Server europei duo e trio · orari italiani · si aggiorna da solo ogni 30 minuti</p>
+   <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#cd412b"/><path d="M9 22V10h7.5a4 4 0 0 1 0 8H13m3 0 4 4" stroke="#fff4ea" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div>
+     <h1>Wipe Rust EU</h1>
+     <p>Duo e trio in Europa, orari italiani</p>
+    </div>
    </div>
-   <span class="stat" id="stat">Carico i dati…</span>
+   <div class="status"><p id="stat">Carico i dati</p><p id="fwc"></p></div>
   </div>
-  <div id="hero"><div class="msg"><h2>Carico i dati…</h2><p>Un attimo.</p></div></div>
+  <div id="hero"><div class="msg"><h2>Carico i dati</h2></div></div>
  </div>
 </header>
 
 <style>
-.cmd{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:4px;background:#14130f}
-.cmd code{flex:1;padding:10px 12px;user-select:all}
-.cp{flex:none;border:0;border-left:1px solid var(--line);background:var(--panel2);padding:0 16px;min-height:44px;font-weight:600}
-.cp:hover{background:#38342c}
-.cp.ok{background:var(--green);color:#16180e}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
+.bar.open{position:static}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0 8px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:none;min-height:44px;padding:4px 14px;border-radius:4px;border:1px solid var(--line);background:var(--panel);text-align:left;line-height:1.15}
-.tab b{display:block;font-weight:800;font-size:16px}
+.tab{flex:none;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:64px;height:60px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-align:left;line-height:1.2;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.tab:hover{background:var(--panel2)}
 .tab span{font-size:13px;color:var(--mute)}
-.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.tab.z,.tab.z span{color:var(--dim)}
+.tab.tx b{font-size:16px;font-weight:500}
+.tab.sp{margin-left:8px}
+.tab[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .tab[aria-selected=true] span{color:#4a463d}
-.filters{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:0 0 12px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
-.seg button{border:0;background:var(--panel);padding:0 12px;min-height:40px;border-left:1px solid var(--line)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:4px 0 12px}
+.search{position:relative;flex:1 1 140px;max-width:480px}
+.search svg{position:absolute;left:12px;top:12px;width:16px;height:16px;color:var(--mute);pointer-events:none}
+.q{width:100%;height:40px;border:1px solid var(--line);border-radius:8px;background:var(--sunk);padding:0 12px 0 36px;font-size:16px}
+.q::placeholder{color:var(--dim)}
+.fav,.ftog{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--mute);white-space:nowrap;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.fav:hover,.ftog:hover,.ftog[aria-expanded=true]{color:var(--ink)}
+.ftog[aria-expanded=true]{background:var(--line2)}
+.ftog svg{width:18px;height:18px}
+.ftog .n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--amber);color:var(--bg);font-size:12px;font-weight:600}
+.ftog .n:empty{display:none}
+.filters{display:none;flex-basis:100%;flex-direction:column;align-items:flex-start;gap:12px;padding:8px 0 4px}
+.filters.open{display:flex}
+.fg{display:flex;align-items:center;gap:12px;width:100%;max-width:480px}
+.fl{flex:none;width:72px;font-size:14px;color:var(--mute);line-height:1.2}
+.seg{flex:1;display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{flex:1;border:0;border-left:1px solid var(--line);background:none;height:38px;padding:0 4px;color:var(--mute);white-space:nowrap;transition:background-color .15s var(--ease),color .15s var(--ease)}
 .seg button:first-child{border-left:0}
-.seg button[aria-pressed=true]{background:#4a463d;font-weight:600}
-.fav{border:1px solid var(--line);background:var(--panel);border-radius:4px;min-height:40px;padding:0 12px}
-.fav[aria-pressed=true]{border-color:var(--amber);color:var(--amber);font-weight:600}
-.q{flex:1 1 180px;min-height:40px;border:1px solid var(--line);background:#14130f;border-radius:4px;padding:0 12px;font-size:16px}
-.chk{display:inline-flex;align-items:center;gap:6px;color:var(--mute);font-size:15px;white-space:nowrap}
-.chk input{width:18px;height:18px;accent-color:var(--red)}
-@media(max-width:600px){.bar{position:static}.seg button{padding:0 10px}}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--line2);color:var(--ink);font-weight:500}
+.fav svg{width:16px;height:16px;fill:none}
+.fav[aria-pressed=true]{border-color:#6b5a35;color:var(--amber)}
+.fav[aria-pressed=true] svg{fill:currentColor}
+.more{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-left:84px}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:40px;color:var(--mute);font-size:15px;white-space:nowrap;cursor:pointer}
+.chk input{width:18px;height:18px;margin:0;accent-color:var(--red)}
+@media(max-width:760px){.more{padding-left:0}}
 </style>
 <nav class="bar" aria-label="Giorni e filtri">
  <div class="wrap">
   <div class="tabs" id="tabs" role="tablist"></div>
-  <div class="filters">
-   <div class="seg" id="f-g" role="group" aria-label="Gruppo">
-    <button data-v="0" aria-pressed="true">Duo e trio</button><button data-v="2" aria-pressed="false">Solo duo</button><button data-v="3" aria-pressed="false">Solo trio</button>
+  <div class="ctl">
+   <label class="search"><svg><use href="#i-search"/></svg><input class="q" id="f-q" type="search" placeholder="Cerca" aria-label="Cerca server" autocomplete="off"></label>
+   <button class="ftog" id="f-tog" aria-expanded="false" aria-controls="filters"><svg><use href="#i-sliders"/></svg>Filtri<span class="n" id="f-n"></span></button>
+   <div class="filters" id="filters">
+    <div class="fg"><span class="fl" id="l-g">Gruppo</span>
+     <div class="seg" id="f-g" role="group" aria-labelledby="l-g"><button data-v="0" aria-pressed="true">Duo e trio</button><button data-v="2" aria-pressed="false">Duo</button><button data-v="3" aria-pressed="false">Trio</button></div>
+    </div>
+    <div class="fg"><span class="fl" id="l-t">Tipo</span>
+     <div class="seg" id="f-t" role="group" aria-labelledby="l-t"><button data-v="all" aria-pressed="true">Tutti</button><button data-v="van" aria-pressed="false">Vanilla</button><button data-v="3x" aria-pressed="false">Fino a 3x</button></div>
+    </div>
+    <div class="fg"><span class="fl" id="l-p">Giocatori</span>
+     <div class="seg" id="f-p" role="group" aria-labelledby="l-p"><button data-v="0" aria-pressed="true">Tutti</button><button data-v="50" aria-pressed="false">50+</button><button data-v="150" aria-pressed="false">150+</button><button data-v="300" aria-pressed="false">300+</button></div>
+    </div>
+    <div class="more">
+     <button class="fav" id="f-fav" aria-pressed="false"><svg><use href="#i-star"/></svg>Solo preferiti</button>
+     <label class="chk"><input type="checkbox" id="f-ru"> Server russi</label>
+    </div>
    </div>
-   <div class="seg" id="f-t" role="group" aria-label="Tipo">
-    <button data-v="all" aria-pressed="true">Tutti</button><button data-v="van" aria-pressed="false">Vanilla</button><button data-v="3x" aria-pressed="false">Fino a 3x</button>
-   </div>
-   <div class="seg" id="f-p" role="group" aria-label="Giocatori">
-    <button data-v="0" aria-pressed="true">Tutti</button><button data-v="50" aria-pressed="false">50+</button><button data-v="150" aria-pressed="false">150+</button><button data-v="300" aria-pressed="false">300+</button>
-   </div>
-   <button class="fav" id="f-fav" aria-pressed="false">★ Preferiti</button>
-   <input class="q" id="f-q" type="search" placeholder="Cerca server…" aria-label="Cerca server" autocomplete="off">
-   <label class="chk"><input type="checkbox" id="f-ru"> Mostra server russi</label>
   </div>
  </div>
 </nav>
 
 <style>
-main{padding:8px 0 40px}
-.row{display:grid;grid-template-columns:100px minmax(0,1fr) 180px;gap:6px 20px;padding:16px 0;border-bottom:1px solid var(--line)}
-.tm b{display:block;font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.tm span{display:block;margin-top:6px;font-size:14px;color:var(--mute)}
-.tm span.go{color:var(--amber)}
-.nm{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}
-.nm h3{flex:1;font-size:20px;overflow-wrap:anywhere}
-.star{flex:none;width:44px;height:44px;margin:-10px -8px 0 0;border:0;background:none;font-size:22px;color:#5d584c;line-height:1}
+main{padding:4px 0 48px}
+.row{display:grid;grid-template-columns:96px minmax(0,1fr) 160px;gap:8px 24px;padding:20px 0;border-bottom:1px solid var(--line)}
+.tm b{display:block;font-size:28px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tm span{display:block;margin-top:8px;font-size:14px;line-height:1.3;color:var(--mute)}
+.tm .go{color:var(--amber)}
+.bd{display:flex;flex-direction:column;gap:8px}
+.nm{display:flex;gap:8px;align-items:flex-start}
+.nm h3{flex:1;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
+.star{display:grid;place-items:center;width:40px;height:40px;margin:-8px -8px -8px 0;border:0;border-radius:8px;background:none;color:var(--dim);transition:color .15s var(--ease)}
+.star svg{width:20px;height:20px;fill:none}
+.star:hover{color:var(--ink)}
 .star[aria-pressed=true]{color:var(--amber)}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.tag{font-size:14px;padding:2px 8px;border-radius:3px;background:var(--panel2);border:1px solid var(--line);white-space:nowrap}
-.tag.v{border-color:#5d6b3a;color:#c9d9a0}
-.tag.c{border-style:dashed;color:var(--mute)}
-.tag.d{border-color:#6b5a35;color:#e7cd93}
-.sub{margin:8px 0 0;font-size:15px;color:var(--mute)}
-.sx{display:flex;flex-direction:column;gap:2px}
-.pl{font-size:20px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
-.pl small,.sx small{display:block;font-size:14px;font-weight:400;color:var(--mute)}
-.empty{padding:28px 0;color:var(--mute)}
-.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:4px}
-@media(max-width:760px){.row{grid-template-columns:84px minmax(0,1fr)}.sx{grid-column:2;flex-direction:row;flex-wrap:wrap;gap:4px 16px;align-items:baseline}.tm b{font-size:26px}}
-@media(max-width:440px){.row{grid-template-columns:1fr}.sx{grid-column:auto}.tm{display:flex;align-items:baseline;gap:10px}.tm span{margin:0}}
+.star[aria-pressed=true] svg{fill:currentColor}
+.meta{font-size:15px;color:var(--mute)}
+.meta .est{color:var(--amber)}
+.cmd{display:flex;align-items:stretch;max-width:480px;min-height:44px;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--sunk);overflow:hidden}
+.cmd code{flex:1;display:flex;align-items:center;padding:8px 12px;font:500 14px/1.35 var(--mono);overflow-wrap:anywhere;user-select:all}
+.cmd code::before{content:">";margin-right:8px;color:var(--red);user-select:none}
+.cp{flex:none;display:inline-flex;align-items:center;gap:8px;border:0;border-left:1px solid var(--line);background:var(--panel2);padding:0 16px;font-weight:500;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.cp svg{width:16px;height:16px}
+.cp:hover{background:#38342c}
+.cp .ck{display:none}
+.cp.ok{background:var(--green);color:#16180e}
+.cp.ok .cy{display:none}
+.cp.ok .ck{display:block}
+.note{font-size:14px;line-height:1.4;color:var(--mute)}
+.sx{display:flex;flex-direction:column;gap:8px;padding-top:4px}
+.pn{white-space:nowrap;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.pn b{font-size:20px;font-weight:600;color:var(--ink)}
+.pb{height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.pb i{display:block;height:100%;border-radius:2px;background:var(--mute)}
+.pe{font-size:14px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{padding:32px 0;color:var(--mute);font-size:17px}
+@media(max-width:760px){
+ .row{display:flex;flex-direction:column;gap:8px;padding:16px 0}
+ .bd{display:contents}
+ .tm{display:flex;align-items:baseline;gap:8px}
+ .tm b{font-size:24px}
+ .tm span{margin:0}
+ .nm{order:1}.meta{order:2}.sx{order:3}.cmd{order:4;max-width:none}.note{order:5}
+ .sx{flex-direction:row;align-items:center;gap:12px;padding:0}
+ .pb{flex:1;max-width:160px}
+}
 </style>
 <main>
  <div class="wrap" id="list"></div>
 </main>
 
 <style>
-footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mute);font-size:15px}
-.leg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 28px;margin-bottom:20px}
-.leg h3{font-size:17px;color:var(--ink);margin-bottom:4px}
-.leg p{margin:0}
-footer a{color:var(--ink)}
-@media(max-width:760px){.leg{grid-template-columns:1fr}}
+footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mute);font-size:15px}
+footer p{max-width:680px}
+footer p+p{margin-top:12px}
+footer .est{color:var(--amber)}
 </style>
 <footer>
  <div class="wrap">
-  <div class="leg">
-   <div><h3>Da dove arrivano gli orari</h3><p>"Orario del server" vuol dire che lo scrive il server stesso. "Storico" vuol dire che il sito ha visto il server wipare almeno due volte a quell'ora. "Stima" si basa su un solo wipe visto, quindi è meno sicura.</p></div>
-   <div><h3>Giocatori</h3><p>"Al wipe" è la media dei picchi degli ultimi wipe che il sito ha visto partire. Le stime migliorano dopo una o due settimane di raccolta dati.</p></div>
-   <div><h3>Come entrare</h3><p>Premi Copia, apri Rust, premi F1 e incolla il comando nella console. Conviene entrare 10–15 minuti prima per evitare la coda.</p></div>
-  </div>
-  <p>Dati dalla lista server ufficiale di Steam, letti ogni 30 minuti. Gli orari possono spostarsi: per sicurezza guarda l'annuncio sul Discord del server. Il force wipe mensile è il primo giovedì del mese alle 20:00.</p>
+  <p>Per entrare premi Copia, apri Rust, premi F1 e incolla. Conviene entrare 10 o 15 minuti prima, così eviti la coda. Con la stella segui un server e lo trovi in cima.</p>
+  <p>Dati dalla lista server di Steam, aggiornati ogni 30 minuti. Gli orari segnati come <span class="est">stima</span> si basano su un solo wipe visto. Gli orari possono cambiare, quindi nel dubbio guarda il Discord del server. Il force wipe è il primo giovedì del mese alle 20:00.</p>
  </div>
 </footer>
 
@@ -165,12 +225,13 @@ footer a{color:var(--ink)}
 const RAW = "https://raw.githubusercontent.com/carusoprojects/rust-wipe/data/data.json";
 const TZ = "Europe/Rome";
 const DAYS = ["dom","lun","mar","mer","gio","ven","sab"];
-const CONF = {dichiarato:["Orario del server","d"],storico:["Storico","v"],stima:["Stima","c"],force:["Force wipe","d"],mensile:["Force wipe","d"],giorno:["Giorno dal nome","c"]};
+const MONTHS = ["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const two = n => String(n).padStart(2,"0");
+const icon = (id, cls) => '<svg' + (cls ? ' class="' + cls + '"' : "") + ' aria-hidden="true"><use href="#i-' + id + '"/></svg>';
 const fP = new Intl.DateTimeFormat("en-GB",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23",weekday:"short"});
 const WD = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
-function P(ms){const o={};for(const p of fP.formatToParts(new Date(ms)))o[p.type]=p.value;return {y:+o.year,mo:+o.month,d:+o.day,h:o.hour,mi:o.minute,wd:WD[o.weekday],key:o.year+"-"+o.month+"-"+o.day}}
+function P(ms){const o={};for(const p of fP.formatToParts(new Date(ms)))o[p.type]=p.value;return {mo:+o.month,d:+o.day,h:o.hour,mi:o.minute,wd:WD[o.weekday],key:o.year+"-"+o.month+"-"+o.day}}
 const hm = ms => {const p=P(ms);return p.h+":"+p.mi};
 const dayLabel = ms => {const p=P(ms);return DAYS[p.wd]+" "+p.d};
 function until(ms){const d=ms-Date.now();if(d<=0)return null;const m=Math.round(d/60000),h=Math.floor(m/60),g=Math.floor(h/24);if(g>=2)return "tra "+g+" giorni";if(h)return "tra "+h+" h "+two(m%60)+" min";return "tra "+m+" min"}
@@ -194,35 +255,33 @@ function pass(s){
  if (Q && !s.n.toLowerCase().includes(Q)) return false;
  return true;
 }
-function typeTag(s){
- if (s.r === 1 && !s.md) return '<span class="tag v">Vanilla</span>';
- if (s.r === 1) return '<span class="tag">Modded</span>';
- return '<span class="tag">' + esc(s.r) + 'x</span>';
+const groupName = s => s.g === 2 ? "Duo" : s.g === 3 ? "Trio" : "Max " + s.g;
+const typeName = s => s.r === 1 && !s.md ? "Vanilla" : s.r === 1 ? "Modded" : s.r + "x";
+function meta(s){
+ const flag = s.cf === "stima" ? ' · <span class="est">stima</span>' : s.cf === "force" || s.cf === "mensile" ? " · force wipe" : "";
+ return groupName(s) + " · " + esc(typeName(s)) + flag;
 }
-function usual(s){
- if (!s.sl || !s.sl.length) return "";
- const t = s.sl.slice().sort((a,b)=>((a[0]+6)%7)-((b[0]+6)%7)).map(([d,m]) => DAYS[d] + " " + (m == null ? "?" : two(Math.floor(m/60)) + ":" + two(m%60))).join(" · ");
- return "Di solito: " + t;
+function cmdLine(s){
+ const cmd = "client.connect " + s.c;
+ return '<div class="cmd"><code>' + esc(cmd) + '</code><button class="cp" data-copy="' + esc(cmd) + '" aria-label="Copia il comando">' + icon("copy","cy") + icon("check","ck") + '<span class="cl">Copia</span></button></div>';
 }
 function players(s){
- let a = '<div class="pl">' + esc(s.p) + "/" + esc(s.m) + "<small>online adesso" + (s.q ? ", " + esc(s.q) + " in coda" : "") + "</small></div>";
- if (s.ex) a += '<div class="pl">~' + esc(s.ex) + "<small>al wipe</small></div>";
- else if (s.pk && s.pk > s.p) a += '<div class="pl">' + esc(s.pk) + "<small>picco di questo wipe</small></div>";
- return a;
+ const pct = s.m ? Math.min(100, s.p / s.m * 100) : 0;
+ return '<div class="pn"><b>' + esc(s.p) + "</b>/" + esc(s.m) + '</div><div class="pb" aria-hidden="true"><i style="width:' + pct.toFixed(1) + '%"></i></div>' + (s.ex ? '<div class="pe">~' + esc(s.ex) + " al wipe</div>" : "");
 }
 function row(s, mode){
  const fav = st.favs.includes(s.c);
- let time = "—", sub = "";
+ let time = "?", sub = "<span>orario non noto</span>";
  if (mode === "recent") { time = hm(s.lw*1000); sub = '<span class="go">wipato ' + ago(s.lw*1000) + "</span>"; }
- else if (s.nw) { time = mode === "all" ? dayLabel(s.nw*1000) : hm(s.nw*1000); const u = until(s.nw*1000); sub = mode === "all" ? "<span>" + hm(s.nw*1000) + "</span>" : (u ? "<span" + (s.nw*1000 - Date.now() < 1800000 ? ' class="go"' : "") + ">" + u + "</span>" : '<span class="go">dovrebbe essere in corso</span>'); }
- else sub = "<span>prossimo wipe non noto</span>";
- const cf = s.cf && CONF[s.cf] ? '<span class="tag ' + CONF[s.cf][1] + '">' + CONF[s.cf][0] + "</span>" : "";
- const extra = [usual(s), s.no, s.lw && mode !== "recent" ? "Ultimo wipe: " + dayLabel(s.lw*1000) + " " + hm(s.lw*1000) : ""].filter(Boolean).map(esc).join(" · ");
- const cmd = "client.connect " + s.c;
- return '<article class="row"><div class="tm"><b>' + time + "</b>" + sub + '</div><div><div class="nm"><h3>' + esc(s.n) + '</h3><button class="star" data-fav="' + esc(s.c) + '" aria-pressed="' + fav + '" aria-label="' + (fav ? "Togli dai preferiti" : "Aggiungi ai preferiti") + '">★</button></div><div class="tags"><span class="tag">Max ' + esc(s.g) + "</span>" + typeTag(s) + cf + '</div><div class="cmd"><code>' + esc(cmd) + '</code><button class="cp" data-copy="' + esc(cmd) + '">Copia</button></div>' + (extra ? '<p class="sub">' + extra + "</p>" : "") + '</div><div class="sx">' + players(s) + "</div></article>";
+ else if (s.nw) {
+  const ms = s.nw*1000;
+  if (mode === "all") { time = dayLabel(ms); sub = "<span>" + hm(ms) + "</span>"; }
+  else { time = hm(ms); const u = until(ms); sub = u ? "<span" + (ms - Date.now() < 1800000 ? ' class="go"' : "") + ">" + u + "</span>" : '<span class="go">dovrebbe essere partito</span>'; }
+ }
+ return '<article class="row"><div class="tm"><b>' + time + "</b>" + sub + '</div><div class="bd"><div class="nm"><h3>' + esc(s.n) + '</h3><button class="star" data-fav="' + esc(s.c) + '" aria-pressed="' + fav + '" aria-label="' + (fav ? "Togli dai preferiti" : "Aggiungi ai preferiti") + '">' + icon("star") + '</button></div><p class="meta">' + meta(s) + "</p>" + cmdLine(s) + (s.no ? '<p class="note">' + esc(s.no) + "</p>" : "") + '</div><div class="sx">' + players(s) + "</div></article>";
 }
 
-function dayKeys(){const out=[];const now=Date.now();for(let i=0;i<7;i++){const ms=now+i*864e5;out.push({id:"d"+i,key:P(ms).key,label:i===0?"Oggi":i===1?"Domani":dayLabel(ms),sub:dayLabel(ms)})}return out}
+function dayKeys(){const out=[];const now=Date.now();for(let i=0;i<7;i++){const p=P(now+i*864e5);out.push({id:"d"+i,key:p.key,wd:DAYS[p.wd],num:p.d,i})}return out}
 function lists(){
  const ok = DATA.s.filter(pass);
  const days = dayKeys().map(d => ({...d, items: ok.filter(s => s.nw && P(s.nw*1000).key === d.key).sort((a,b)=>a.nw-b.nw||pop(b)-pop(a))}));
@@ -232,16 +291,20 @@ function lists(){
 }
 
 function renderTabs(L){
- const t = L.days.map((d,i) => ({id:d.id,b:d.label,s:(i<2?d.sub+" · ":"")+d.items.length+" wipe"}));
- t.push({id:"recent",b:"Appena wipati",s:L.recent.length+" nelle 48 h"},{id:"all",b:"Tutti i server",s:L.all.length+" server"});
- document.getElementById("tabs").innerHTML = t.map(x => '<button class="tab" role="tab" data-tab="' + x.id + '" aria-selected="' + (x.id===TAB) + '"><b>' + esc(x.b) + "</b><span>" + esc(x.s) + "</span></button>").join("");
+ const t = L.days.map(d => {
+  const w = d.i === 0 ? "Oggi" : d.i === 1 ? "Domani" : d.wd;
+  return '<button class="tab' + (d.items.length ? "" : " z") + '" role="tab" data-tab="' + d.id + '" aria-selected="' + (d.id === TAB) + '" aria-label="' + esc(w + " " + d.num + ", " + d.items.length + " wipe") + '"><span>' + w + "</span><b>" + d.num + "</b></button>";
+ });
+ t.push('<button class="tab tx sp" role="tab" data-tab="recent" aria-selected="' + (TAB === "recent") + '"><b>Appena wipati</b></button>',
+        '<button class="tab tx" role="tab" data-tab="all" aria-selected="' + (TAB === "all") + '"><b>Tutti</b></button>');
+ document.getElementById("tabs").innerHTML = t.join("");
 }
 function renderList(L){
- let items, mode = "day", empty = "Nessun wipe previsto con questi filtri.";
- if (TAB === "recent") { items = L.recent; mode = "recent"; empty = "Nessun server con questi filtri ha wipato nelle ultime 48 ore."; }
- else if (TAB === "all") { items = L.all.slice(0, 300); mode = "all"; empty = "Nessun server con questi filtri."; }
+ let items, mode = "day", empty = "Nessun wipe con questi filtri";
+ if (TAB === "recent") { items = L.recent; mode = "recent"; empty = "Nessun wipe nelle ultime 48 ore con questi filtri"; }
+ else if (TAB === "all") { items = L.all.slice(0, 300); mode = "all"; empty = "Nessun server con questi filtri"; }
  else items = (L.days.find(d => d.id === TAB) || L.days[0]).items;
- document.getElementById("list").innerHTML = items.length ? items.map(s => row(s, mode)).join("") : '<div class="empty"><b>Niente qui</b>' + empty + (st.fav ? " Stai guardando solo i preferiti." : "") + "</div>";
+ document.getElementById("list").innerHTML = items.length ? items.map(s => row(s, mode)).join("") : '<p class="empty">' + empty + "</p>";
 }
 let heroTarget = null;
 function renderHero(){
@@ -252,24 +315,23 @@ function renderHero(){
  const src = favs.length ? favs : good.length ? good : pool;
  const s = src.sort((a,b)=>a.nw-b.nw)[0];
  const el = document.getElementById("hero");
- if (!s) { heroTarget = null; el.innerHTML = '<div class="msg"><h2>Nessun wipe in arrivo con questi filtri</h2><p>Prova ad allargare i filtri qui sotto.</p></div>'; return; }
+ if (!s) { heroTarget = null; el.innerHTML = '<div class="msg"><h2>Nessun wipe in arrivo con questi filtri</h2></div>'; return; }
  heroTarget = s.nw*1000;
- const cmd = "client.connect " + s.c;
- el.innerHTML = '<div class="next"><div class="nx"><p class="lab">' + (favs.length ? "Prossimo wipe tra i tuoi preferiti" : "Prossimo wipe da tenere d'occhio") + "</p><h2>" + esc(s.n) + '</h2><div class="meta"><span class="nw">' + dayLabel(s.nw*1000) + " alle <strong>" + hm(s.nw*1000) + "</strong></span><span>Max " + esc(s.g) + "</span><span>" + (s.r===1&&!s.md ? "Vanilla" : s.r===1 ? "Modded" : esc(s.r)+"x") + "</span>" + (s.ex ? '<span class="nw">~' + esc(s.ex) + " giocatori al wipe</span>" : "") + '</div><div class="cmd"><code>' + esc(cmd) + '</code><button class="cp" data-copy="' + esc(cmd) + '">Copia</button></div></div><div class="cd"><p class="lab">Mancano</p><div class="big" id="cdv">--:--:--</div><small>' + (s.cf && CONF[s.cf] ? CONF[s.cf][0] : "Stima") + ". Tocca la stella su un server per seguirlo qui.</small></div></div>";
+ el.innerHTML = '<section class="next" aria-label="Prossimo wipe"><div class="nx"><p class="lab">' + (favs.length ? "Prossimo wipe tra i preferiti" : "Prossimo wipe") + "</p><h2>" + esc(s.n) + '</h2><p class="meta"><span class="nw">' + dayLabel(heroTarget) + " alle <b>" + hm(heroTarget) + "</b></span> · " + meta(s) + "</p>" + cmdLine(s) + '</div><div class="cd"><p class="lab">Mancano</p><div class="big" id="cdv" role="timer"></div></div></section>';
  tick();
 }
 function tick(){
  const el = document.getElementById("cdv"); if (!el || heroTarget == null) return;
  const d = heroTarget - Date.now();
- if (d <= 0) { el.textContent = "Ci siamo"; return; }
- const s = Math.floor(d/1000), h = Math.floor(s/3600);
- el.textContent = (h >= 48 ? Math.floor(h/24) + "g " + two(h%24) : two(h)) + ":" + two(Math.floor(s%3600/60)) + ":" + two(s%60);
+ if (d <= 0) { el.innerHTML = "<span><b>Ci siamo</b></span>"; return; }
+ const s = Math.floor(d/1000), g = Math.floor(s/86400);
+ const seg = (v,u,pad) => "<span><b>" + (pad ? two(v) : v) + "</b><small>" + u + "</small></span>";
+ el.innerHTML = (g ? seg(g,"g") : "") + seg(Math.floor(s%86400/3600),"h",1) + seg(Math.floor(s%3600/60),"min",1) + (g ? "" : seg(s%60,"s",1));
 }
 function renderStat(){
- const el = document.getElementById("stat"), age = Date.now() - DATA.u*1000;
- el.textContent = "Aggiornato " + ago(DATA.u*1000) + " · " + DATA.s.length + " server";
- el.className = "stat" + (age > 3*3600e3 ? " old" : "");
- if (age > 3*3600e3) el.textContent = "Dati fermi da " + ago(DATA.u*1000).replace(" fa","");
+ const age = Date.now() - DATA.u*1000;
+ document.getElementById("stat").innerHTML = age > 3*3600e3 ? '<span class="old">Dati fermi da ' + ago(DATA.u*1000).replace(" fa","") + "</span>" : "Aggiornato " + ago(DATA.u*1000);
+ if (DATA.fw) { const p = P(DATA.fw*1000); document.getElementById("fwc").textContent = "Force wipe " + DAYS[p.wd] + " " + p.d + " " + MONTHS[p.mo-1] + ", " + p.h + ":" + p.mi; }
 }
 function render(){ if (!DATA) return; const L = lists(); renderTabs(L); renderList(L); renderHero(); renderStat(); }
 
@@ -277,19 +339,27 @@ function syncControls(){
  for (const [id,k] of [["f-g","g"],["f-t","t"],["f-p","p"]]) document.querySelectorAll("#"+id+" button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === st[k])));
  document.getElementById("f-fav").setAttribute("aria-pressed", String(st.fav));
  document.getElementById("f-ru").checked = st.ru;
+ const n = (st.g !== "0") + (st.t !== "all") + (st.p !== "0") + st.fav + st.ru;
+ document.getElementById("f-n").textContent = n || "";
 }
 for (const [id,k] of [["f-g","g"],["f-t","t"],["f-p","p"]]) document.getElementById(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st[k] = b.dataset.v; save(); syncControls(); render(); });
 document.getElementById("f-fav").addEventListener("click", () => { st.fav = !st.fav; save(); syncControls(); render(); });
-document.getElementById("f-ru").addEventListener("change", e => { st.ru = e.target.checked; save(); render(); });
+document.getElementById("f-ru").addEventListener("change", e => { st.ru = e.target.checked; save(); syncControls(); render(); });
 document.getElementById("f-q").addEventListener("input", e => { Q = e.target.value.trim().toLowerCase(); render(); });
+document.getElementById("f-tog").addEventListener("click", e => {
+ const open = e.currentTarget.getAttribute("aria-expanded") !== "true";
+ e.currentTarget.setAttribute("aria-expanded", String(open));
+ document.getElementById("filters").classList.toggle("open", open);
+ document.querySelector(".bar").classList.toggle("open", open);
+});
 document.getElementById("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (!b) return; TAB = b.dataset.tab; render(); });
 document.addEventListener("click", e => {
  const f = e.target.closest("[data-fav]");
  if (f) { const c = f.dataset.fav; st.favs = st.favs.includes(c) ? st.favs.filter(x => x !== c) : st.favs.concat(c); save(); render(); return; }
  const b = e.target.closest("[data-copy]"); if (!b) return;
- const code = b.previousElementSibling;
- const fallback = () => { try { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = "Selezionato"; } catch(_) {} };
- const ok = () => { b.textContent = "Copiato"; b.classList.add("ok"); setTimeout(() => { b.textContent = "Copia"; b.classList.remove("ok"); }, 1600); };
+ const code = b.previousElementSibling, label = b.querySelector(".cl");
+ const fallback = () => { try { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); label.textContent = "Selezionato"; } catch(_) {} };
+ const ok = () => { label.textContent = "Copiato"; b.classList.add("ok"); setTimeout(() => { label.textContent = "Copia"; b.classList.remove("ok"); }, 1600); };
  try { navigator.clipboard.writeText(b.dataset.copy).then(ok, fallback); } catch(_) { fallback(); }
 });
 
@@ -300,7 +370,7 @@ async function load(){
  }
  if (!DATA) {
   document.getElementById("stat").textContent = "In attesa dei primi dati";
-  document.getElementById("hero").innerHTML = '<div class="msg"><h2>I dati non ci sono ancora</h2><p>Arrivano col primo aggiornamento automatico su GitHub. Se questo messaggio resta per più di un\'ora, controlla che nel repo ci sia il secret STEAM_API_KEY e che il job "Aggiorna dati wipe" sia verde.</p></div>';
+  document.getElementById("hero").innerHTML = '<div class="msg"><h2>I dati non ci sono ancora</h2><p>Arrivano col primo aggiornamento automatico. Se fra un\'ora non ci sono ancora, controlla su GitHub il secret STEAM_API_KEY e il job "Aggiorna dati wipe".</p></div>';
   document.getElementById("list").innerHTML = "";
  }
 }

@@ -45,10 +45,10 @@ Ricordarsi di **non** committare `public/data.json`: in produzione arriva dal re
 
 ## Stile del sito
 
-Look da server browser di Rust: fondo scuro rugginoso `#1b1a16`, pannelli `#25231e`, testo color sabbia `#ece4d6`, rosso Rust `#cd412b` per il prossimo wipe, verde muschio `#93b04a` per le conferme, ambra `#d9a441` per avvisi. Font Roboto Condensed. Deve restare semplice da usare (richiesta esplicita di Simone) e funzionare bene sul telefono.
+Look da server browser di Rust: fondo scuro rugginoso `#1b1a16`, pannelli `#25231e`, testo color sabbia `#ece4d6`, rosso Rust `#cd412b` per il prossimo wipe, verde muschio `#93b04a` per le conferme, ambra `#d9a441` per avvisi. Font Roboto Condensed (Roboto Mono solo per il comando `client.connect`). Deve restare semplice da usare (richiesta esplicita di Simone) e funzionare bene sul telefono.
+Simone vuole il sito il più pulito possibile: pochi dettagli, niente decorazioni, testi corti. Il rosso pieno sta solo nel pannello del conto alla rovescia; i filtri stanno chiusi dietro il pulsante "Filtri".
 
 ## Idee aperte
 
-- Rendere il sito più curato graficamente (prossimo passo richiesto da Simone).
 - Aggiungere a `known.json` altri server con orario dichiarato (dalle descrizioni dei server o dai loro Discord).
 - Niente notifiche: Simone non le vuole.
