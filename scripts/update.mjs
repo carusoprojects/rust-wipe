@@ -78,7 +78,9 @@ function isForce(ms) {
 
 /* ---------- lettura nome e tag ---------- */
 function parseTags(gt) {
-  const list = String(gt || '').split(',').map(s => s.trim()).filter(Boolean);
+  // I tag corti di Rust a volte arrivano attaccati ("^o^z"): ^m mensile, ^b ogni due settimane,
+  // ^w settimanale, ^v vanilla, ^c creativo. vN è la versione del protocollo di rete.
+  const list = String(gt || '').split(/,|(?=\^)/).map(s => s.trim()).filter(Boolean);
   const o = { list };
   for (const x of list) {
     let m;
@@ -87,6 +89,7 @@ function parseTags(gt) {
     else if ((m = x.match(/^qp(\d+)$/))) o.qp = +m[1];
     else if ((m = x.match(/^born(\d+)$/))) o.born = +m[1] * 1000;
     else if ((m = x.match(/^ts(\d+)$/))) o.ts = +m[1];
+    else if ((m = x.match(/^v(\d+)$/))) o.v = +m[1];
   }
   o.eu = list.includes('EU');
   o.modded = list.includes('modded');
@@ -113,6 +116,12 @@ export function nameDays(name) {
 }
 
 // server che non sono "normali" (aim, training, creative, battlefield, PvE...)
+// Server di prova: quelli del ramo "staging" del gioco e quelli che si chiamano test.
+// I server creativi (oggetti dal menu F1, niente wipe che conti) si riconoscono dal tag ^c.
+const TEST = /\bstaging\b|\btest(?:ing)?\b|тест/i;
+// Server che si dichiarano europei nel nome ("[EU]", "EU Monday", "Europe"): servono quando manca il tag EU
+// e l'IP risulta fuori Europa, come succede dietro certe protezioni dagli attacchi.
+const EUNAME = /(?<![A-Za-z])(?:EU|Europe|Europa)(?![A-Za-z])/;
 const JUNK = /\b(aim|train(ing)?|ukn|arena|1v1|creative|combat|battlefield|zombies?|pve|minigames?|deathmatch|race|parkour|build(ing)? server|bedwars|gungame)\b/i;
 
 /* ---------- storico e stime ---------- */
@@ -151,6 +160,11 @@ function predict(name, wipes, tags, known, now = NOW, days = []) {
     const normal = borns.filter(b => !isForce(b) && b > now - 35 * D);
     const hint = nameDays(name);
     if (!hint.length) hint.push(...days);
+    // cadenza dichiarata dal server, nei tag o nel nome. Vale finché lo storico non dice altro.
+    const short = med !== null && med <= 8.5 * D;
+    const monthly = tags.list.includes('^m') || /\b(monthly|mensile)\b/i.test(name);
+    const biweekly = tags.list.includes('^b') || /\bbi-?\s?weekly\b/i.test(name);
+    const weekly = tags.list.includes('^w') || /(?<!bi-?\s?)\bweekly\b/i.test(name);
 
     if (med !== null && med > 20 * D) {
       nw = force; cf = 'mensile';
@@ -160,24 +174,38 @@ function predict(name, wipes, tags, known, now = NOW, days = []) {
       while (nw < now - 3 * H) nw += step;
       cf = 'storico';
       sl = cluster(normal.slice(-1));
+    } else if (monthly && !short && normal.length < 2) {
+      nw = force; cf = 'mensile';
+    } else if (biweekly && !short && normal.length < 2) {
+      nw = last + 14 * D;
+      while (nw < now - 3 * H) nw += 14 * D;
+      cf = 'stima';
+      sl = cluster(normal.slice(-1));
     } else if (normal.length) {
       sl = cluster(normal);
       if (normal.length === 1 && hint.length) {
         const t = sl[0].m;
         if (hint.includes(sl[0].wd)) sl = hint.map(wd => ({ wd, m: t, n: 1 }));
       }
-      if (normal.length >= 2 || hint.length || tags.list.includes('^w')) {
-        nw = nextSlot(sl, after);
-        cf = normal.length >= 2 ? 'storico' : 'stima';
-      }
-    } else if (/\b(monthly|mensile)\b/i.test(name)) {
-      nw = force; cf = 'mensile';
+      // Con un solo wipe visto fuori dal force wipe si stima lo stesso giorno e la stessa ora
+      // della settimana dopo: è la cadenza più comune, e sul sito si legge "stima".
+      nw = nextSlot(sl, after);
+      cf = normal.length >= 2 ? 'storico' : 'stima';
     } else if (hint.length && wipes.length) {
       // abbiamo solo il force wipe: il giorno dal nome, l'ora non la sappiamo ancora
       sl = hint.map(wd => ({ wd, m: null, n: 0 }));
       cf = 'giorno';
+    } else if (weekly) {
+      // settimanale e visto solo al force wipe (giovedì): si stima il giovedì dopo, alla stessa ora
+      nw = last + 7 * D;
+      while (nw < now - 3 * H) nw += 7 * D;
+      // l'ora del force wipe dipende dall'aggiornamento del gioco: si arrotonda alla mezz'ora
+      nw = Math.round(nw / (30 * MIN)) * 30 * MIN;
+      cf = 'stima';
     }
   }
+  // Senza altre notizie resta il force wipe: quel giorno wipano tutti i server.
+  if (!nw && cf !== 'giorno') { nw = force; cf = 'force'; }
   if (nw && nw > force) { nw = force; cf = 'force'; }
   // giorni e orari "di solito" sempre in ora italiana
   const slRome = sl.map(s => {
@@ -454,8 +482,21 @@ async function main() {
     if (!ip || !s.gameport) continue;
     const t = parseTags(s.gametype);
     const name = String(s.name || '').replace(/\s+/g, ' ').trim();
-    if (!name || JUNK.test(name)) continue;
+    if (!name || JUNK.test(name) || TEST.test(name) || t.list.includes('^c')) continue;
     seen.set(ip + ':' + s.gameport, { ip, qp: +String(s.addr).split(':')[1] || 0, key: ip + ':' + s.gameport, name, t, players: t.cp ?? s.players ?? 0, max: t.mp ?? s.max_players ?? 0 });
+  }
+
+  // Versione del protocollo: quella della maggioranza dei server con giocatori è il gioco normale.
+  // Chi ne ha un'altra (di solito il ramo di prova, più avanti) non è raggiungibile e si toglie.
+  {
+    const n = new Map();
+    for (const s of seen.values()) if (s.players > 0 && s.t.v) n.set(s.t.v, (n.get(s.t.v) || 0) + 1);
+    const top = [...n].sort((a, b) => b[1] - a[1])[0];
+    if (top && top[1] >= 200) {
+      let out = 0;
+      for (const [k, s] of seen) if (s.t.v && s.t.v !== top[0]) { seen.delete(k); out++; }
+      console.log('Versione del gioco: v' + top[0] + ', tolti', out, 'server con un\'altra versione');
+    }
   }
 
   // Si seguono solo i server vivi: con giocatori, già in storico o con orario dichiarato.
@@ -475,8 +516,12 @@ async function main() {
       Object.assign(hist.geo, await geolocate(need));
     }
   }
-  const eu = cand.filter(s => s.t.eu || cont(s.ip) === 'EU');
-  console.log('Server EU:', eu.length);
+  const eu = cand.filter(s => s.t.eu || cont(s.ip) === 'EU' || EUNAME.test(s.name));
+  const byName = eu.filter(s => !s.t.eu && cont(s.ip) !== 'EU');
+  console.log('Server EU:', eu.length, '· riconosciuti solo dal nome:', byName.length, byName.slice(0, 8).map(s => s.name.slice(0, 40) + ' (' + (hist.geo[s.ip] || '?') + ', ' + s.players + ')').join(' | '));
+  // quelli con giocatori rimasti fuori: i più pieni finiscono nel log, per vedere se manca qualcuno
+  const outside = cand.filter(s => !eu.includes(s) && s.players > 0).sort((a, b) => b.players - a.players);
+  console.log('Fuori Europa con giocatori:', outside.length, '·', outside.slice(0, 12).map(s => s.name.slice(0, 32) + ' (' + (hist.geo[s.ip] || '?') + ')').join(' | '));
 
   // storico wipe
   for (const s of eu) {

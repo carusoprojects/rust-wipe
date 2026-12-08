@@ -13,8 +13,8 @@ Online su https://rust-wipe.vercel.app (Vercel, team "POCÓN Studio", piano Hobb
 
 ## Da dove vengono i dati
 
-Tag del server Steam (campo `gametype`): `mpN` max giocatori, `cpN` giocatori online, `qpN` coda, `bornN` epoch secondi dell'ultimo wipe, `tsN` limite gruppo (1 = solo, 2 = duo, 3 = trio, 4 = quad; 8 è il valore di fabbrica, quello dei server ufficiali; molti mettono 16, 100, 300 o più per non avere limite, e qualcuno non manda il tag), `EU` regione, `modded`, `^w` settimanale.
-Quali server entrano: lo script fa cinque richieste a Steam e le unisce (server con giocatori `\empty\1`, tag `EU`, `ts2`, `ts3`, lista completa), perché la lista completa arriva tagliata (10000 server al primo giro vero, il 7 dicembre 2026, quando in `data.json` sono entrati 822 server). Segue solo i server vivi: con giocatori, già in storico o in `known.json`. In `data.json` duo e trio entrano con almeno un giocatore (picco compreso), gli altri gruppi da 5 in su. Limiti per giro: 2500 IP da geolocalizzare e 1000 richieste A2S, partendo dai server più pieni; il resto al giro dopo. Il workflow ha 15 minuti di tempo massimo.
+Tag del server Steam (campo `gametype`): `mpN` max giocatori, `cpN` giocatori online, `qpN` coda, `bornN` epoch secondi dell'ultimo wipe, `tsN` limite gruppo (1 = solo, 2 = duo, 3 = trio, 4 = quad; 8 è il valore di fabbrica, quello dei server ufficiali; molti mettono 16, 100, 300 o più per non avere limite, e qualcuno non manda il tag), `EU` regione, `modded`, `vN` versione del protocollo di rete, e i tag corti: `^w` settimanale, `^b` ogni due settimane, `^m` mensile (lo hanno anche gli ufficiali Facepunch), `^v` vanilla, `^c` creativo. I tag corti a volte arrivano attaccati (`^o^z`): `parseTags` li separa. Verificato l'8 dicembre 2026 chiedendo i tag a 120 server con A2S_INFO.
+Quali server entrano: lo script fa cinque richieste a Steam e le unisce (server con giocatori `\empty\1`, tag `EU`, `ts2`, `ts3`, lista completa), perché la lista completa arriva tagliata (10000 server al primo giro vero, il 7 dicembre 2026, quando in `data.json` sono entrati 822 server). Restano fuori i server di prova: nome con "staging" o "test" (`TEST`), tag `^c`, e versione del protocollo diversa da quella della maggioranza. Simone li aveva visti in lista ("alcuni sono test server"). Un server è europeo se ha il tag `EU`, se l'IP è in Europa, o se nel nome si dichiara EU (`EUNAME`): il log dice quanti entrano solo per il nome e quali server pieni restano fuori. Segue solo i server vivi: con giocatori, già in storico o in `known.json`. In `data.json` duo e trio entrano con almeno un giocatore (picco compreso), gli altri gruppi da 5 in su. Limiti per giro: 2500 IP da geolocalizzare e 1000 richieste A2S, partendo dai server più pieni; il resto al giro dopo. Il workflow ha 15 minuti di tempo massimo.
 
 Geolocalizzazione IP con ip-api.com batch (gratis, max 100 IP per richiesta, ~15 richieste/min): decide se un server senza tag `EU` è in Europa e dà il paese di tutti, che serve al filtro del sito. Il risultato resta in cache in `history.json` (`geo`, formato `"EU:DE"`; le voci vecchie con il solo continente vengono ricercate).
 
@@ -29,9 +29,11 @@ Dalla stessa risposta arriva la descrizione del server (`description_0`, `descri
 1. Server in `known.json`, oppure con orario letto dalla descrizione (`fromDesc`): prossimo slot dichiarato. Se la descrizione dice anche la data del prossimo wipe, vale quella.
 2. Intervallo mediano > 20 giorni: mensile, quindi il force wipe.
 3. Intervallo tra 8,5 e 20 giorni: ogni N settimane dall'ultimo wipe.
-4. Altrimenti slot settimanali (giorno + ora in ora italiana) ricavati dai wipe degli ultimi 35 giorni, **escluso il force wipe**. Con un solo wipe visto usa anche i giorni scritti nel nome (Mondays, Wed/Sat, ПН, ЧТ…).
-5. Nome con "Monthly": force wipe.
-6. Il risultato non va mai oltre il prossimo force wipe (primo giovedì del mese, 20:00 ora italiana).
+4. Con meno di due wipe normali visti vale la cadenza che il server dichiara: mensile (tag `^m` o "Monthly" nel nome) → force wipe; ogni due settimane (tag `^b` o "biweekly") → 14 giorni dopo l'ultimo wipe.
+5. Altrimenti slot settimanali (giorno + ora in ora italiana) ricavati dai wipe degli ultimi 35 giorni, **escluso il force wipe**. Con un solo wipe visto si stima lo stesso giorno e ora della settimana dopo, e si usano anche i giorni scritti nel nome (Mondays, Wed/Sat, ПН, ЧТ…).
+6. Settimanale (tag `^w`) visto solo al force wipe: il giovedì dopo, ora arrotondata alla mezz'ora.
+7. Se non si sa niente resta il force wipe (`cf` `force`): quel giorno wipano tutti. Prima questi server restavano senza orario (492 su 936, compresi gli ufficiali) e non comparivano in nessun giorno: a Simone sembrava che mancassero i server.
+8. Il risultato non va mai oltre il prossimo force wipe (primo giovedì del mese, 20:00 ora italiana).
 
 `cf` (affidabilità): `dichiarato`, `storico` (≥2 wipe visti), `stima`, `force`, `mensile`, `giorno` (solo il giorno dal nome).
 

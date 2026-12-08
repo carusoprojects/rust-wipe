@@ -393,7 +393,8 @@ const fP = new Intl.DateTimeFormat("en-GB",{timeZone:TZ,year:"numeric",month:"2-
 const WD = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
 function P(ms){const o={};for(const p of fP.formatToParts(new Date(ms)))o[p.type]=p.value;return {mo:+o.month,d:+o.day,h:o.hour,mi:o.minute,wd:WD[o.weekday],key:o.year+"-"+o.month+"-"+o.day}}
 const hm = ms => {const p=P(ms);return p.h+":"+p.mi};
-const dayLabel = ms => {const p=P(ms);return DAYS[p.wd]+" "+p.d};
+// oltre la settimana si aggiunge il mese: "gio 7 gen" (il force wipe è il primo giovedì del mese dopo)
+const dayLabel = ms => {const p=P(ms);return DAYS[p.wd]+" "+p.d+(ms-Date.now()>6*864e5?" "+MONTHS[p.mo-1]:"")};
 function until(ms){const d=ms-Date.now();if(d<=0)return null;const m=Math.round(d/60000),h=Math.floor(m/60),g=Math.floor(h/24);if(g>=2)return "tra "+g+" giorni";if(h)return "tra "+h+" h "+two(m%60)+" min";return "tra "+m+" min"}
 function ago(ms){const m=Math.round((Date.now()-ms)/60000);if(m<60)return m+" min fa";const h=Math.floor(m/60);if(h<48)return h+" h fa";return Math.floor(h/24)+" giorni fa"}
 const CYR = /[Ѐ-ӿ]/;
