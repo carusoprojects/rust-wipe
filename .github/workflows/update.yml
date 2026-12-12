@@ -68,7 +68,11 @@ jobs:
           git init -q -b data
           git config user.name "wipe-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json history.json
+          # Vercel legge vercel.json dal commit che riceve: senza questo file
+          # pubblicherebbe il sito a ogni giro (96 volte al giorno) e finirebbe
+          # il limite giornaliero del team, che vale anche per gli altri progetti.
+          printf '{"git":{"deploymentEnabled":false},"ignoreCommand":"exit 0"}\n' > vercel.json
+          git add data.json history.json vercel.json
           git commit -q -m "Dati $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
 
